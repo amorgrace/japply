@@ -192,7 +192,18 @@ def update_call_pages(call_pages, schools, courses):
                 "pages": [],
             }
             call_pages["schools"].append(listed[school["name"]])
+        if school.get("blocked"):
+            # The site refuses programs. We show its link to people but don't watch it.
+            listed[school["name"]]["blocked_pages"] = [url]
         pages = listed[school["name"]]["pages"]
+        # Drop the page we added earlier if the school now uses another one.
+        pages[:] = [
+            p
+            for p in pages
+            if p["page_type"] != "admissions" or (p["url"] == url and not school.get("blocked"))
+        ]
+        if school.get("blocked"):
+            continue
         page = next((p for p in pages if p["url"] == url), None)
         if page is None:
             page = {
