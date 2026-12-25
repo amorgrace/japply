@@ -1,7 +1,7 @@
 from conftest import URL
 from fastapi.testclient import TestClient
 
-from japply import mailer
+from japply import mailer, main
 from japply.main import app
 
 client = TestClient(app)
@@ -66,3 +66,9 @@ def test_endpoints(check):
     assert page["school"] == "Test University"
     assert client.post("/check").json()["checked"] == 1
     assert client.post("/test-email").status_code == 200
+
+
+def test_page_taken_off_the_list_is_hidden(check, monkeypatch):
+    check("Closed")
+    monkeypatch.setattr(main, "load_targets", lambda path: [])
+    assert client.get("/pages").json() == []

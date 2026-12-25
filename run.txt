@@ -1,6 +1,4 @@
 clear
 source .venv/bin/activate
 pip install -q -r requirements.txt
-python scripts/check_pages.py 2>&1 | sed -n '/Links to look at/,$p'
-curl -sS -L -m 30 -o /dev/null -w 'Trento %{http_code}\n' https://corsi.unitn.it/en/physics-master/enrollment/admission-non-europeans
-curl -sS -L -m 30 -o /dev/null -w 'Milan %{http_code}\n' https://eps.cdl.unimi.it/en/enrolment
+python scripts/check_pages.py 2>&1 | sed -n '/^RESULT/,$p'

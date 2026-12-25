@@ -14,7 +14,7 @@ from pypdf import PdfReader
 
 TIMEOUT = (10, 30)  # seconds to connect, seconds to wait for data
 MIN_TEXT = 500  # a real admission page has far more visible text than this
-BLOCK_STATUSES = {401, 403, 429}
+BLOCK_STATUSES = {401, 403, 405, 429}  # Amazon's bot check answers with 405
 BLOCK_PHRASES = (
     "access denied",
     "are you a robot",
@@ -142,6 +142,8 @@ def fetch(target):
         return {**row, "result": "ERROR", "detail": type(error).__name__, "error": str(error)}
 
     row.update(status=response.status_code, final_url=response.url)
+    if "x-amzn-waf-action" in response.headers:
+        return {**row, "result": "BLOCKED", "detail": "bot check"}
     if target["kind"] == "pdf":
         row["result"], row["detail"], row["text"] = read_pdf(
             response.status_code, response.content

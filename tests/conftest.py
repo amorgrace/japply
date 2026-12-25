@@ -9,7 +9,7 @@ import pytest  # noqa: E402
 from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-from japply import watcher  # noqa: E402
+from japply import main, watcher  # noqa: E402
 from japply.config import settings  # noqa: E402
 from japply.db import Base, Session  # noqa: E402
 
@@ -37,6 +37,7 @@ def check(monkeypatch):
         else:
             row.update(result="OK", detail="", text=text)
         monkeypatch.setattr(watcher, "fetch_all", lambda targets: [row])
+        monkeypatch.setattr(main, "load_targets", lambda path: [row])
         return watcher.run_check()
 
     return run

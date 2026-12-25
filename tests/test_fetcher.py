@@ -21,6 +21,7 @@ def test_judge_page():
     assert judge_page(200, long + "captcha", None)[0] == "OK"
     assert judge_page(200, "Just a moment...", None)[0] == "BLOCKED"
     assert judge_page(403, long, None)[0] == "BLOCKED"
+    assert judge_page(405, "", None)[0] == "BLOCKED"
     assert judge_page(404, long, None)[0] == "ERROR"
     assert judge_page(200, "", None)[0] == "EMPTY"
 

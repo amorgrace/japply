@@ -84,14 +84,19 @@ def compose(changes, broken):
     return subject, "\n".join(parts)
 
 
-def send_pending(session):
-    """Email everything not yet emailed. A failed send is retried at the next check."""
+def send_pending(session, watched):
+    """Email everything not yet emailed. A failed send is retried at the next check.
+
+    Only pages whose URL is in `watched` are reported as unreadable.
+    """
     changes = session.scalars(
         select(Change).where(Change.emailed_at.is_(None)).order_by(Change.id)
     ).all()
     broken = session.scalars(
         select(Page).where(
-            Page.failures >= FAILURES_BEFORE_WARNING, Page.failure_reported.is_(False)
+            Page.failures >= FAILURES_BEFORE_WARNING,
+            Page.failure_reported.is_(False),
+            Page.url.in_(watched),
         )
     ).all()
     if not changes and not broken:
@@ -119,7 +124,7 @@ def run_check():
         with Session() as session:
             changed = sum([record(session, row) for row in rows])
             session.commit()
-            email = send_pending(session)
+            email = send_pending(session, [row["url"] for row in rows])
         summary = {
             "checked": len(rows),
             "readable": sum(row["result"] in READABLE for row in rows),

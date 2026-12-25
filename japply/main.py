@@ -12,6 +12,7 @@ from sqlalchemy.orm import joinedload
 from japply import mailer
 from japply.config import settings
 from japply.db import Base, Change, Page, Session, engine, now
+from japply.fetcher import load_targets
 from japply.watcher import run_check
 
 
@@ -81,8 +82,10 @@ def home():
 @app.get("/pages", response_model=List[PageOut])
 def list_pages():
     """Every page being watched and how its last check went."""
+    watched = [target["url"] for target in load_targets(settings.school_list)]
+    query = select(Page).where(Page.url.in_(watched)).order_by(Page.school, Page.id)
     with Session() as session:
-        pages = session.scalars(select(Page).order_by(Page.school, Page.id)).all()
+        pages = session.scalars(query).all()
         for page in pages:
             page.checked_at = as_utc(page.checked_at)
         return [PageOut.model_validate(page) for page in pages]
