@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
 import { MatchList } from "@/components/match-list";
 import { SiteHeader } from "@/components/site-header";
+import { SuccessTick } from "@/components/success-tick";
 import { LAST_STEP, summary, useSignUp } from "@/lib/use-sign-up";
 import styles from "./journey.module.css";
 import { Landscape } from "./landscape";
@@ -51,7 +52,7 @@ export function Journey() {
     index === step ? "current" : index < step ? "before" : "after";
 
   return (
-    <div className={styles.page}>
+    <>
       <div className={styles.screen} data-done={done}>
         <Landscape stop={step} />
         <div className={styles.content}>
@@ -137,7 +138,7 @@ export function Journey() {
                   Pick a course and we&apos;ll email you when a university in Italy opens its call.
                   Italy is the only country for now.
                 </p>
-                <button type="button" className={styles.go} onClick={() => setStep(1)}>
+                <button type="button" className="button" onClick={() => setStep(1)}>
                   Choose a course
                 </button>
               </section>
@@ -203,7 +204,7 @@ export function Journey() {
                     {error?.text}
                   </p>
                   <div className={styles.actions}>
-                    <button type="submit" className={styles.go} aria-disabled={form.sending}>
+                    <button type="submit" className="button" aria-disabled={form.sending}>
                       {form.sending ? "Sending…" : "Get call alerts"}
                     </button>
                     <Back onClick={() => setStep(1)} />
@@ -214,9 +215,10 @@ export function Journey() {
 
               <section className={styles.panel} data-place={place(3)} inert={!done}>
                 <p className={styles.finish}>
-                  <strong>Check your inbox.</strong> Open the link we just sent to switch on your
-                  alerts.
+                  {done && <SuccessTick />}
+                  Sent! Now check your inbox
                 </p>
+                <p>One last thing: open the link in that email to switch on your alerts.</p>
                 <p>
                   {form.found && form.found.exact.length + form.found.related.length > 0 && (
                     <>
@@ -234,7 +236,7 @@ export function Journey() {
         </div>
       </div>
       {done && form.found && <MatchList matches={form.found} />}
-    </div>
+    </>
   );
 }
 

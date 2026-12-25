@@ -14,9 +14,6 @@ bash scripts/start.sh
 This starts the backend and the website and prints the addresses. It needs Python 3.9 or newer and Node 20.9 or newer.
 A phone on the same Wi-Fi can open the website too.
 
-There are two sign-up designs while we choose one: the boarding pass at `/` and the journey at `/journey`.
-Both use `web/lib/use-sign-up.ts`.
-
 ## Set up the backend alone
 
 ```

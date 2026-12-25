@@ -2,11 +2,24 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const archivo = localFont({
-  src: "../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2",
-  variable: "--font-archivo",
+const spartan = localFont({
+  src: "../node_modules/@fontsource-variable/league-spartan/files/league-spartan-latin-wght-normal.woff2",
+  variable: "--font-spartan",
   weight: "100 900",
-  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+});
+const figtree = localFont({
+  src: [
+    {
+      path: "../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2",
+      style: "normal",
+    },
+    {
+      path: "../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-italic.woff2",
+      style: "italic",
+    },
+  ],
+  variable: "--font-figtree",
+  weight: "300 900",
 });
 
 export const metadata: Metadata = {
@@ -18,13 +31,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  themeColor: "#ffd100",
+  themeColor: "#ecdfc6",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={archivo.variable}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${spartan.variable} ${figtree.variable}`}>
       <body>{children}</body>
     </html>
   );

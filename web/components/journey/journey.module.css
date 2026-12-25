@@ -1,29 +1,3 @@
-.page {
-  --beige: #ecdfc6;
-  --ink: #33261a;
-  --accent: #1d3fd6;
-  --yellow: #cfdaff; /* the results list marks open calls with this */
-  --blue: #1d3fd6;
-  --arrive: cubic-bezier(0.16, 1, 0.3, 1);
-  color: var(--ink);
-  font-family: var(--font-figtree), "Avenir Next", Arial, sans-serif;
-}
-
-.page ::selection {
-  background: var(--ink);
-  color: #fff;
-}
-
-:global(html):has(.page) {
-  background: #ecdfc6;
-}
-
-.page :global(.wordmark),
-.page h2 {
-  font-family: var(--font-spartan), "Futura", Arial, sans-serif;
-  font-weight: 700;
-}
-
 .screen {
   position: relative;
   display: grid;
@@ -45,7 +19,7 @@
 /* The sentence grows a line at a time as you answer. */
 
 .sentence {
-  font: 700 clamp(35px, min(6.4vw, 8.8svh), 88px) / 1.06 var(--font-spartan), "Futura", Arial, sans-serif;
+  font: 700 clamp(35px, min(6.4vw, 8.8svh), 88px) / 1.06 var(--display);
   letter-spacing: -0.035em;
 }
 
@@ -147,6 +121,10 @@ button.answer {
     visibility 0s 240ms;
 }
 
+.panel:last-child {
+  max-width: 620px;
+}
+
 .panel[data-place="before"] {
   transform: translateX(-64px);
 }
@@ -186,26 +164,10 @@ button.answer {
   cursor: pointer;
 }
 
-.go {
-  min-height: 58px;
-  padding: 2px 30px 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 18px;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    transform 140ms var(--arrive),
-    background-color 160ms ease;
-}
-
-.panel > .go {
+.panel > :global(.button) {
   margin-top: 22px;
 }
 
-.go:active,
 .back:active {
   transform: scale(0.97);
 }
@@ -307,8 +269,16 @@ button.answer {
 }
 
 .panel .finish {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   margin-bottom: 14px;
-  font-size: 22px;
+  font: 700 clamp(26px, 3vw, 36px) / 1.08 var(--display);
+  letter-spacing: -0.025em;
+}
+
+.panel .finish + p {
+  margin-bottom: 12px;
 }
 
 /* The view moves along with you. */
@@ -348,10 +318,6 @@ button.answer {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .go:hover {
-    background: #57422c;
-  }
-
   .options button:hover:not(.link) {
     background: #f5eee0;
   }
@@ -363,13 +329,19 @@ button.answer {
     --landmark: 50vw;
   }
 
-  .actions .go {
+  .actions :global(.button) {
     flex: 1;
   }
 
   .screen[data-done="true"] {
-    padding-bottom: 34svh;
-    min-height: 0;
+    padding-bottom: calc(34svh + 100lvh - 100svh);
+    min-height: 100lvh;
+  }
+
+  /* When the browser bar tucks away, more sea shows instead of the list below. */
+  .screen[data-done="true"] .landscape {
+    bottom: calc(100lvh - 100svh);
+    box-shadow: 0 100px 0 #86a0ea;
   }
 
   .screen[data-done="true"] .panel:not([data-place="current"]) {
@@ -393,7 +365,6 @@ button.answer {
   }
 
   .panel,
-  .go:active,
   .back:active {
     transform: none !important;
   }
