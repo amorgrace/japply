@@ -149,9 +149,9 @@ button,
 }
 
 .site-header em {
+  margin-left: -4px;
   color: var(--soft);
-  font-size: 17px;
-  font-weight: 500;
+  font: italic 300 14px/1 var(--font-josefin), sans-serif;
 }
 
 /* What we found */

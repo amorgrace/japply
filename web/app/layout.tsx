@@ -8,18 +8,15 @@ const spartan = localFont({
   weight: "100 900",
 });
 const figtree = localFont({
-  src: [
-    {
-      path: "../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2",
-      style: "normal",
-    },
-    {
-      path: "../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-italic.woff2",
-      style: "italic",
-    },
-  ],
+  src: "../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2",
   variable: "--font-figtree",
   weight: "300 900",
+});
+const josefin = localFont({
+  src: "../node_modules/@fontsource-variable/josefin-sans/files/josefin-sans-latin-wght-italic.woff2",
+  variable: "--font-josefin",
+  style: "italic",
+  weight: "100 700",
 });
 
 export const metadata: Metadata = {
@@ -37,7 +34,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${spartan.variable} ${figtree.variable}`}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${spartan.variable} ${figtree.variable} ${josefin.variable}`}
+    >
       <body>{children}</body>
     </html>
   );
