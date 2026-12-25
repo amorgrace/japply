@@ -32,5 +32,6 @@ sleep 4
 echo
 echo "On this computer:           http://localhost:3000"
 [ "$ip" = localhost ] || echo "On a phone, same Wi-Fi:     $WEBSITE_URL"
+echo "Second design: add /journey to either address."
 echo "Press Ctrl+C to stop."
 wait

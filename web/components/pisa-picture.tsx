@@ -21,7 +21,7 @@ export function PisaPicture() {
       <path
         fill="#fff"
         opacity=".92"
-        d="M22 132h104a13 13 0 0 0 0-26h-6a24 24 0 0 0-45-9 17 17 0 0 0-26 10H22a12.500 12.500 0 0 0 0 25Z"
+        d="M22 132h104a13 13 0 0 0 0-26h-6a24 24 0 0 0-45-9 17 17 0 0 0-26 10H22a12.5 12.5 0 0 0 0 25Z"
       />
       <path fill="#3f86cf" d="M0 206c50-26 92-30 140-14s96 2 140-12 86-10 120 4v66H0Z" />
       <path fill="#1f7a4d" d="M0 224c70-22 140-16 210-8s130-6 190-14v48H0Z" />
@@ -39,7 +39,7 @@ export function PisaPicture() {
         />
       ))}
       <path fill="#0f5636" opacity=".55" d="M222 238h120l44 12H214Z" />
-      <g transform="translate(28 28.700) rotate(5 232 238) scale(.88)">
+      <g transform="translate(28 28.7) rotate(5 232 238) scale(.88)">
         <path fill="url(#stone)" d="M184 210h96v29h-96z" />
         {ARCHES.map((x) => (
           <path
@@ -57,7 +57,7 @@ export function PisaPicture() {
                 <path
                   key={x}
                   fill="#8d7a56"
-                  d={`M${232 + x - 4.2} ${top + 24}v-12a4.200 4.200 0 0 1 8.400 0v12z`}
+                  d={`M${232 + x - 4.2} ${top + 24}v-12a4.2 4.2 0 0 1 8.4 0v12z`}
                 />
               ))}
               <path fill="#fffdf6" d={`M185 ${top + 24}h94v4h-94z`} />
