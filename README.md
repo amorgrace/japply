@@ -3,7 +3,7 @@
 **Know when a university opens its admission call.**
 
 Pick a course, leave your email, and Japply watches the official admission pages for you.
-When one changes, you get an email showing what is new, with a link to the page.
+When one changes, you get an email with the opening date and deadline if the page states them, what is new, and a link to the page.
 It starts with master's courses (MSc) in Italy. The name is *japa* + *apply*.
 
 ![The Japply website, with Physics picked and an email address filled in](docs/images/website.png)
@@ -43,7 +43,7 @@ As of 25 December 2026:
 | Not watched | 8 universities. Their courses are listed, but they send no alerts |
 | Call dates | Known for only 6 courses. For the rest, the site says to check the university's page |
 
-Japply reports that a page changed. It doesn't read the change to decide if a call is open, so always confirm dates on the official page.
+When a change states an opening date or deadline clearly, in English or Italian, the email says it and quotes the page. When it doesn't, the email says so instead of guessing. Always confirm dates on the official page.
 
 ## Run it
 

@@ -4,21 +4,30 @@ Every email has a plain text version and an HTML one in the website's colours. T
 attached to the email, so it shows without the website being reachable.
 """
 
-from dataclasses import dataclass, field
+import logging
+from dataclasses import dataclass, field, replace
+from datetime import date
 from html import escape
 from pathlib import Path
 from textwrap import shorten
 from typing import List, Optional
 
+from japply.calls import new_calls, read_calls
 from japply.config import settings
+from japply.courses import courses_at, today_in_italy
 from japply.db import Change, Page
+
+log = logging.getLogger("uvicorn.error")
 
 PICTURES = Path(__file__).resolve().parent / "pictures"
 MAX_COURSES = 10  # per section in the welcome email
 MAX_LINES = 40  # per page, in the plain text
 MAX_LINES_SHOWN = 12  # per page, in the designed version, which links to the rest
+MAX_CALLS = 8  # per page
 MAX_SUBJECTS = 3  # named per page, because some pages cover every subject
 CHECK_DATES = "Always confirm dates on the official page before you apply."
+DEPENDS = "This may depend on your citizenship or where you live."
+MORE_DATES = "The page has other dates that Japply couldn't read."
 WHEN = {
     "open": "open now",
     "upcoming": "not open yet",
@@ -237,30 +246,101 @@ def _html_lines(title, lines, colour, mark):
     )
 
 
-def page_changes(changes, broken=()):
+def _calls_for(change, subjects, today):
+    """Return (new calls, headline, complete) for a reader who follows these subjects."""
+    page = change.page
+    if not page.text:
+        return [], None, True
+    known = courses_at(page.school)
+    try:
+        reading = read_calls(page.text, tuple(known))
+    except Exception:  # an alert without dates is better than no alert
+        log.exception("Could not read the dates on %s", page.url)
+        return [], None, True
+
+    def useful(calls):
+        kept = []
+        for call in calls:
+            name, about = known.get(call.course, (None, None))
+            if not call.is_past(today) and (about is None or about & set(subjects)):
+                kept.append(replace(call, course=name))
+        return kept
+
+    new, every = useful(new_calls(reading, page.text, change.added)), useful(reading.calls)
+    headline = None
+    # Only one possible date on the whole page, for everybody, may stand without its wording.
+    if len(new) == len(every) == 1 and reading.complete:
+        [call] = new
+        course = call.course or (page.covers[0] if len(page.covers) == 1 else None)
+        if course and call.certain and not call.depends:
+            headline = f"{course} call {call.summary(today)}"
+    return new, headline, reading.complete
+
+
+def _capital(text):
+    return text[:1].upper() + text[1:]
+
+
+def _add_calls(email, calls, named, complete, today):
+    """Return the HTML for the dates read from a page, and add them to the plain text."""
+    if not calls:
+        note = f"Japply couldn't read a clear opening date or deadline for {named} in this change."
+        email.text += [note, ""]
+        return _paragraph(note, f"{SMALL}padding-top:14px;")
+    rows = []
+    for call in calls[:MAX_CALLS]:
+        summary = call.summary(today)
+        line = f"{call.course}: {summary}" if call.course else _capital(summary.replace("is open", "open now"))
+        quote = f"The page says: \u201c{shorten(call.quote, 300, placeholder='...')}\u201d"
+        notes = [quote, DEPENDS] if call.depends else [quote]
+        email.text += [line, *(f"  {note}" for note in notes), ""]
+        rows.append(
+            _paragraph(line, f"{TEXT}margin:14px 0 4px;font-weight:700;")
+            + "".join(_paragraph(note, SMALL) for note in notes)
+        )
+    if len(calls) > MAX_CALLS or not complete:
+        email.text += [MORE_DATES, ""]
+        rows.append(_paragraph(MORE_DATES, f"{SMALL}padding-top:14px;"))
+    return "".join(rows)
+
+
+def page_changes(changes, broken=(), today: Optional[date] = None):
     """`changes` maps each change to the subjects to name for it. `broken` pages can't be read."""
+    today = today or today_in_italy()
+    calls = {change: _calls_for(change, subjects, today) for change, subjects in changes.items()}
     schools = list(dict.fromkeys(change.page.school for change in changes))
+    preview = "See what is new on the page."
     if schools:
-        subject = f"Admission page changed at {', '.join(schools[:3])}"
-        if len(schools) > 3:
-            subject += f" and {len(schools) - 3} more"
+        dated = list(dict.fromkeys(change.page.school for change in changes if calls[change][0]))
+        start, named = ("New call details", dated) if dated else ("Admission page changed", schools)
+        subject = f"{start} at {', '.join(named[:3])}"
+        if len(named) > 3:
+            subject += f" and {len(named) - 3} more"
         title = f"{schools[0]} changed its admission page"
         if len(schools) > 1:
             title = f"{len(schools)} universities changed their admission pages"
+        headlines = [headline for _, headline, _ in calls.values()]
+        if len(changes) == 1 and headlines[0]:
+            title = headlines[0]
+            subject = f"{schools[0]}: {title}"
+            preview = "See what the official page says."
     else:
         subject = "Some admission pages can't be read"
         title = subject
-    email = Email(subject, title, "See what is new on the page.", PICTURES / "rome.png")
+    email = Email(subject, title, preview, PICTURES / "rome.png")
 
     for change, subjects in changes.items():
         page, named = change.page, _name(sorted(subjects))
         email.text += [f"{page.school} ({named})", f"Official link: {page.url}", ""]
+        found, _, complete = calls[change]
+        dates = _add_calls(email, found, named, complete, today)
         email.text += _text_lines("New on the page:", change.added)
         email.text += _text_lines("Removed from the page:", change.removed)
         email.blocks.append(
             _section(
                 f'<h2 style="{SUBTITLE}">{escape(page.school)}</h2>'
                 + _paragraph(named, SMALL)
+                + dates
                 + _html_lines("New on the page", change.added, "#33261a", "#8a5628")
                 + _html_lines("Removed from the page", change.removed, "#6b563b", "#dcc7a1")
                 + _button("Open the official page", page.url)
@@ -283,20 +363,21 @@ def page_changes(changes, broken=()):
 
 def sample():
     """A call alert from a university that doesn't exist, to preview one and test the settings."""
-    page = Page(school="University of Amor", url=settings.website_url, covers=["Physics"])
-    change = Change(
-        page=page,
-        added=[
-            "Applications for the MSc in Physics 2027/28 are now open",
-            "Who can apply: EU and non-EU students with a bachelor's degree in Physics or similar",
-            "Opens 20 January 2027, closes 31 March 2027 at 13:00 (Italian time)",
-            "Taught in English, 2 years, 40 places",
-            "Application fee: 30 euros",
-            "You need: transcript, degree certificate, passport, CV and English B2",
-        ],
-        removed=["Applications for 2027/28 are not open yet"],
+    added = [
+        "Applications for the MSc in Physics 2027/28 are open from 20 January to 31 March 2027",
+        "Who can apply: anybody with a bachelor's degree in Physics or similar",
+        "Taught in English, 2 years, 40 places",
+        "Application fee: 30 euros",
+        "You need: transcript, degree certificate, passport, CV and English B2",
+    ]
+    page = Page(
+        school="University of Amor",
+        url=settings.website_url,
+        covers=["Physics"],
+        text="\n".join(added),
     )
-    email = page_changes({change: page.covers})
+    change = Change(page=page, added=added, removed=["Applications for 2027/28 are not open yet"])
+    email = page_changes({change: page.covers}, today=date(2027, 1, 20))
     note = "This is only a preview. University of Amor and its dates are made up."
     email.subject = f"Preview: {email.subject}"
     email.text = [note, "", *email.text]
