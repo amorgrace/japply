@@ -52,6 +52,10 @@ def main():
     report.write_text(json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Full results: {report}")
 
+    # Short lines at the very end, so all failures fit in one photo of the screen.
+    for row in failed:
+        print(f"{row['result']} [{row['detail'][:24]}] {row['school'][:45]}")
+
 
 if __name__ == "__main__":
     main()
