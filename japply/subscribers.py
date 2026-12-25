@@ -7,7 +7,7 @@ from itertools import groupby
 from typing import List, Literal
 from urllib.parse import quote
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import delete, func, select, update
 
@@ -22,6 +22,7 @@ from japply.courses import (
     wanted_subjects,
 )
 from japply.db import Change, Session, Subscriber, now
+from japply.limits import DailyLimit, visitor
 
 log = logging.getLogger("uvicorn.error")
 
@@ -29,6 +30,9 @@ TERMS_VERSION = "2026-12-25"  # change it with web/app/terms/page.tsx
 RESEND_AFTER = timedelta(minutes=5)
 FORGET_AFTER = timedelta(days=7)
 MAX_UNCONFIRMED = 5  # per address, so nobody can flood a stranger's inbox
+
+by_visitor = DailyLimit(settings.signups_per_visitor)
+by_everyone = DailyLimit(settings.signups_per_day)
 
 router = APIRouter(prefix="/api", tags=["website"])
 
@@ -41,6 +45,7 @@ class SignUp(BaseModel):
     email: EmailStr
     course: str
     accept_terms: Literal[True]
+    nickname: str = ""  # hidden on the website, so only a bot fills it in
 
 
 class Token(BaseModel):
@@ -76,9 +81,13 @@ def matches(course: str):
 
 
 @router.post("/subscriptions", status_code=202)
-def sign_up(form: SignUp):
+def sign_up(form: SignUp, request: Request):
     """Send a confirmation link. The answer never reveals whether the address is known."""
     _require_course(form.course)
+    if form.nickname:
+        return {"status": "check your inbox"}
+    if not by_visitor.use(visitor(request.client.host)):
+        raise HTTPException(429, "Too many sign-ups from this address today")
     email = form.email.lower()
     with Session() as session:
         rows = session.scalars(select(Subscriber).where(Subscriber.email == email)).all()
@@ -100,6 +109,9 @@ def sign_up(form: SignUp):
             message = emails.already_confirmed(subscriber.course)
         else:
             message = emails.confirmation(subscriber.course, _link("confirm", subscriber))
+        if not by_everyone.use():
+            log.warning("Reached SIGNUPS_PER_DAY, so new sign-ups are refused for now")
+            raise HTTPException(429, "Too many sign-ups today")
         try:
             _send(subscriber, message)
         except Exception as error:  # nothing is saved, so trying again works

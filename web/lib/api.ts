@@ -47,8 +47,8 @@ export async function getMatches(course: string): Promise<Matches> {
   return (await request(`/matches?course=${encodeURIComponent(course)}`)).json();
 }
 
-export async function signUp(email: string, course: string) {
-  await post("/subscriptions", { email, course, accept_terms: true });
+export async function signUp(email: string, course: string, nickname: string) {
+  await post("/subscriptions", { email, course, accept_terms: true, nickname });
 }
 
 export async function confirm(token: string): Promise<{ course: string }> {

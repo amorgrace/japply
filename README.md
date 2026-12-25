@@ -8,7 +8,7 @@ It starts with master's courses (MSc) in Italy. The name is *japa* + *apply*.
 
 ![The Japply website, with Physics picked and an email address filled in](docs/images/website.png)
 
-[How it works](#how-it-works) · [Run it](#run-it) · [Settings](#settings) · [Backend](#backend) · [Website](#website) · [Data](#course-and-school-data) · [Tests](#tests) · [Before going public](#before-going-public)
+[How it works](#how-it-works) · [Run it](#run-it) · [Settings](#settings) · [Backend](#backend) · [Website](#website) · [Data](#course-and-school-data) · [Tests](#tests) · [Put it on a server](#put-it-on-a-server)
 
 ## How it works
 
@@ -69,6 +69,8 @@ You don't need a mail account to try it. Until you add one, emails are saved in 
 | `ALERT_EMAIL` | Your own address. It gets every change, and a warning when a page can't be read |
 | `SMTP_HOST`, `SMTP_PORT` | The mail server. Set to Gmail by default |
 | `SMTP_USER`, `SMTP_PASSWORD` | The account that sends the emails. For Gmail, use an [app password](https://myaccount.google.com/apppasswords), not your normal one |
+| `MAIL_FROM`, `REPLY_TO` | With a mail service, the address emails come from and where replies go. Leave empty for Gmail |
+| `SIGNUPS_PER_VISITOR`, `SIGNUPS_PER_DAY` | [Sign-up limits](#sign-up-limits), 20 and 100 by default |
 | `WEBSITE_URL` | Where links in emails point. `start.sh` sets this for you |
 | `CHECK_HOUR`, `TIMEZONE` | When the daily check runs. 8 AM Lagos time by default |
 
@@ -80,6 +82,7 @@ You don't need a mail account to try it. Until you add one, emails are saved in 
 | `web/` | The website, in Next.js |
 | `data/` | The universities, subjects, courses and pages to watch |
 | `scripts/` | Start everything, run a check, or rebuild the course list |
+| `deploy/` | Put Japply on a server |
 | `tests/` | Tests for the backend and the data |
 
 ## Backend
@@ -169,10 +172,29 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-## Before going public
+## Put it on a server
 
-Japply runs on one computer for now, and checks pages only while it is running. Before opening it to everyone:
+You need an Ubuntu server (22.04 or newer) with 2 GB of memory, a domain, and an account with a mail service.
+The commands to paste are in [server.txt](server.txt).
 
-- Keep port 8000 private. The website passes on only `/api`, and everything else in the backend has no login.
-- Use a mail service. Gmail limits how many emails an account can send each day.
-- Limit how many sign-ups one visitor can make.
+1. **Install.** `deploy/install.sh` installs Docker, then checks which school pages the server can read. Some universities refuse server addresses, so do this before you pay for a long plan. It needs no domain.
+2. **Point the domain.** At the company that sold it, add an `A` record with the server's IP address. Ports 80 and 443 must be open if your server company has its own firewall.
+3. **Set up mail.** Verify the domain with the mail service and get its SMTP details.
+4. **Go online.** `deploy/start.sh` asks for the settings, starts everything and sends you a test email.
+
+| Mail service | Server | Port | User name | Free plan, December 2026 |
+| --- | --- | --- | --- | --- |
+| [Resend](https://resend.com) | `smtp.resend.com` | 2587 | `resend` | 100 emails a day |
+| [Brevo](https://www.brevo.com) | `smtp-relay.brevo.com` | 2525 | shown in your account | 300 emails a day |
+
+Those ports are on purpose. Some server companies, such as DigitalOcean, block the usual 587.
+
+Three containers run, described in `compose.yaml`: the backend, the website, and [Caddy](https://caddyserver.com), which gets the HTTPS certificate and renews it.
+Only the website and `/api` can be reached from outside. The rest of the backend has no login, so keep ports 8000 and 3000 private.
+
+The database is in the Docker volume `japply_data` and stays when you update. Nothing copies it elsewhere, so turn on backups at your server company.
+
+### Sign-up limits
+
+Each address on the internet can sign up `SIGNUPS_PER_VISITOR` times in 24 hours, and everyone together `SIGNUPS_PER_DAY` times. After that the website asks people to come back tomorrow.
+The form also has a hidden field that only bots fill in. The counts start again when the app restarts.

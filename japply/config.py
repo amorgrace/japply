@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
+    mail_from: str = ""  # the sender, when it isn't smtp_user
+    reply_to: str = ""
+
+    signups_per_visitor: int = 20  # a day. Phone networks put many people behind one address
+    signups_per_day: int = 100  # everyone together
 
     check_hour: int = 8
     timezone: str = "Africa/Lagos"

@@ -1,0 +1,55 @@
+# Runs Japply on a server. deploy/start.sh starts it; on your own computer use scripts/start.sh.
+
+x-defaults: &defaults
+  restart: unless-stopped
+  logging:
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  api:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: deploy/api.Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      WEBSITE_URL: https://${DOMAIN:-localhost}
+    ports:
+      - 127.0.0.1:8000:8000
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/options')"]
+      start_period: 60s
+      start_interval: 2s
+
+  web:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    ports:
+      - 127.0.0.1:3000:3000
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      start_period: 60s
+      start_interval: 2s
+
+  caddy:
+    <<: *defaults
+    image: caddy:2-alpine
+    # Directly on the server's network, so the sign-up limit sees each visitor's real address.
+    network_mode: host
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  data:
+  caddy:

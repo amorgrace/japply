@@ -2,14 +2,15 @@ import os
 
 # Set before japply is imported, so tests never touch the real database or mail account.
 os.environ.update(
-    DATABASE_URL="sqlite://", ALERT_EMAIL="", SMTP_USER="", SMTP_PASSWORD=""
+    DATABASE_URL="sqlite://", ALERT_EMAIL="", SMTP_USER="", SMTP_PASSWORD="",
+    MAIL_FROM="", REPLY_TO="",
 )
 
 import pytest  # noqa: E402
 from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-from japply import main, watcher  # noqa: E402
+from japply import main, subscribers, watcher  # noqa: E402
 from japply.config import settings  # noqa: E402
 from japply.db import Base, Session  # noqa: E402
 
@@ -24,6 +25,8 @@ def database(tmp_path, monkeypatch):
     Base.metadata.create_all(engine)
     Session.configure(bind=engine)
     monkeypatch.setattr(settings, "output_dir", tmp_path)
+    subscribers.by_visitor.reset()
+    subscribers.by_everyone.reset()
 
 
 @pytest.fixture

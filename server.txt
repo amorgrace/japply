@@ -1,0 +1,30 @@
+PUT JAPPLY ON A SERVER
+Copy one command at a time into the Mac terminal. Change the words in CAPITALS.
+
+STEP 1. Enter the server. Use the IP address and password from the VPS company.
+
+ssh root@SERVER_IP
+
+STEP 2. Install, and see which school pages this server can read. No domain needed yet.
+
+apt-get update && apt-get install -y git && git clone https://github.com/amorgrace/japply /opt/japply && bash /opt/japply/deploy/install.sh
+
+STEP 3. Do this after the domain points to the server and the mail service is ready.
+It asks for your settings, then puts Japply online.
+
+bash /opt/japply/deploy/start.sh
+
+
+LATER. Run these inside the server.
+
+Get the newest version:
+cd /opt/japply && git pull && bash deploy/start.sh
+
+Change the domain or mail settings:
+bash /opt/japply/deploy/start.sh --ask
+
+Check the school pages again:
+bash /opt/japply/deploy/install.sh
+
+See what Japply is doing now (Ctrl+C to leave):
+cd /opt/japply && docker compose logs -f --tail 50 api
