@@ -6,7 +6,7 @@ says what it is for, in English or Italian. Everything else is left for the read
 
 import re
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, timedelta
 from functools import lru_cache
 from typing import Optional, Tuple
 
@@ -99,6 +99,7 @@ FILLER = re.compile(
 )
 CONTEXT = 3  # lines above a date that can say what it is for
 MAX_LABEL = 100  # characters
+OLD = timedelta(days=180)  # an opening date with no deadline is from an earlier year by then
 
 
 @dataclass(frozen=True)
@@ -113,7 +114,9 @@ class Call:
     certain: bool = False  # the words next to the date are about applying
 
     def is_past(self, today):
-        return bool(self.closes and self.closes < today)
+        if self.closes:
+            return self.closes < today
+        return bool(self.opens and today - self.opens > OLD)
 
     def summary(self, today):
         """Such as "is open, closes 31 March 2027"."""

@@ -101,7 +101,11 @@ def test_headline_makes_no_claim_that_may_not_fit_everybody(text, covers):
 
 
 def test_dates_that_passed_or_are_unclear_are_not_announced():
-    for text in ("Applications close 5 January 2027", "Applications close 5 March"):
+    for text in (
+        "Applications close 5 January 2027",
+        "Applications close 5 March",
+        "Applications open 10 February 2025",
+    ):
         email = alert(text)
         assert email.subject == "Admission page changed at A"
         assert "couldn't read a clear opening date or deadline" in email.as_text()
