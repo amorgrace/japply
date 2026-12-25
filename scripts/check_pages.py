@@ -40,7 +40,9 @@ def main():
     if failed:
         print("\nLinks to look at:")
         for row in failed:
-            print(f"- {row['result']}: {row['url']}")
+            print(f"- {row['result']} [{row['detail']}]: {row['url']}")
+            if row.get("error"):
+                print(f"    {row['error'][-200:]}")
 
     counts = Counter(row["result"] for row in rows)
     print("\n" + ", ".join(f"{name}: {count}" for name, count in counts.most_common()))
