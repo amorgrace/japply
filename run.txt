@@ -1,0 +1,6 @@
+clear
+source .venv/bin/activate
+pip install -q -r requirements.txt
+python scripts/check_now.py 2>&1 | grep -v -i -e ssl -e warnings.warn
+cp -n .env.example .env
+open -e .env

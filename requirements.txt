@@ -1,0 +1,8 @@
+apscheduler>=3.10,<4
+beautifulsoup4>=4.12,<5
+fastapi>=0.115,<1
+pydantic-settings>=2.4,<3
+pypdf>=5,<7
+requests>=2.31,<3
+sqlalchemy>=2.0,<3
+uvicorn>=0.30,<1

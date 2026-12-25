@@ -4,7 +4,8 @@
   "field_notes": {
     "intake_shown": "Academic year on the page when read. 'mixed' = page shows two years; 'unclear' = no reliable year shown.",
     "windows_for_non_eu_abroad": "Dates are ISO, Italian time. null = not stated. Empty list = no 2027/28 dates published on the page.",
-    "documents": "PDF calls linked from the page. Watch the page, since PDF addresses change each year."
+    "documents": "PDF calls linked from the page. Watch the page, since PDF addresses change each year.",
+    "blocked_pages": "Official pages that show a bot check to the tool. Open them by hand. They are not watched."
   },
   "schools": [
     {
@@ -79,30 +80,6 @@
       "domain": "unipv.it",
       "pages": [
         {
-          "url": "https://en.unipv.it/en/education/bachelors-and-masters-degree-programs/how-apply/how-apply-masters-degree-programs",
-          "page_type": "calendar",
-          "covers": [
-            "Physics",
-            "Economics"
-          ],
-          "language": "en",
-          "intake_shown": "2027/28",
-          "windows_for_non_eu_abroad": [
-            {
-              "label": "Call 1",
-              "opens": "2026-11-12",
-              "closes": "2026-11-18"
-            },
-            {
-              "label": "Call 2",
-              "opens": "2027-01-12",
-              "closes": "2027-01-20"
-            }
-          ],
-          "documents": [],
-          "note": "Pavia's pages disagree on call 3 (12 to 22 March 2027) and call 4 (6 to 12 June 2027): this page allows applicants abroad if places remain, the news page does not. Physical Sciences is taught in English and Italian; Finance is in English. Both have open access."
-        },
-        {
           "url": "https://apply.unipv.eu/en_GB/news/new/93-application-calendar-202728",
           "page_type": "news",
           "covers": [
@@ -124,8 +101,11 @@
             }
           ],
           "documents": [],
-          "note": "One-year page: a new page is expected for the next intake."
+          "note": "One-year page: a new page is expected for the next intake. Applicants abroad can use calls 1 and 2 only. The blocked course page says calls 3 and 4 (12 to 22 March and 6 to 12 June 2027) are open to them if places remain."
         }
+      ],
+      "blocked_pages": [
+        "https://en.unipv.it/en/education/bachelors-and-masters-degree-programs/how-apply/how-apply-masters-degree-programs"
       ]
     },
     {
@@ -166,45 +146,35 @@
       "domain": "unitn.it",
       "pages": [
         {
-          "url": "https://corsi.unitn.it/en/physics-master/enrollment/admission-non-europeans",
-          "page_type": "course",
+          "url": "https://webapps.unitn.it/Apply/en/Web/Home/master",
+          "page_type": "listing",
           "covers": [
-            "Physics"
+            "Physics",
+            "Economics"
           ],
           "language": "en",
           "intake_shown": "2027/28",
           "windows_for_non_eu_abroad": [
             {
-              "label": "Call",
+              "label": "Data and Economic Decisions, first call",
+              "opens": null,
+              "closes": "2027-03-04"
+            },
+            {
+              "label": "Physics",
               "opens": "2027-01-14",
               "closes": "2027-03-04"
             }
           ],
-          "documents": [
-            "https://corsi.unitn.it/sites/cds/files/2026-12/admission-call-master-phys-27-28_2.pdf"
-          ],
-          "note": "Taught in English. 10 places for non-Europeans abroad. Closes 12:00 CET."
-        },
-        {
-          "url": "https://corsi.unitn.it/en/behavioural-and-applied-economics/enrollment/admission-non-europeans",
-          "page_type": "course",
-          "covers": [
-            "Economics"
-          ],
-          "language": "en",
-          "intake_shown": "mixed",
-          "windows_for_non_eu_abroad": [
-            {
-              "label": "First call",
-              "opens": null,
-              "closes": "2027-03-04"
-            }
-          ],
-          "documents": [
-            "https://corsi.unitn.it/sites/cds/files/2026-12/admission-call-master-data-econ-decisions-27-28_0.pdf"
-          ],
-          "note": "The 2027/28 call is for 'Data and Economic Decisions', in English, still being accredited. 15 places for non-Europeans abroad. Closes 12:00 CET. Page heading still says 2026/27."
+          "documents": [],
+          "note": "Lists every open application form with its deadline. Physics was not listed on 24 December 2026 and should appear when its call opens; its dates come from the blocked course page. Closes 12:00 Italian time."
         }
+      ],
+      "blocked_pages": [
+        "https://corsi.unitn.it/en/physics-master/enrollment/admission-non-europeans",
+        "https://corsi.unitn.it/sites/cds/files/2026-12/admission-call-master-phys-27-28_2.pdf",
+        "https://corsi.unitn.it/en/behavioural-and-applied-economics/enrollment/admission-non-europeans",
+        "https://corsi.unitn.it/sites/cds/files/2026-12/admission-call-master-data-econ-decisions-27-28_0.pdf"
       ]
     },
     {
@@ -273,25 +243,10 @@
           ],
           "documents": [],
           "note": "Covers all two-year master's. Economics is in English; its own course page was last seen in October 2026 still on 2026/27. Physics of Complex Systems is in Italian."
-        },
-        {
-          "url": "https://en.unito.it/studying-unito/international-degree-seeking-students/application-international-students",
-          "page_type": "calendar",
-          "covers": [
-            "Economics"
-          ],
-          "language": "en",
-          "intake_shown": "2027/28",
-          "windows_for_non_eu_abroad": [
-            {
-              "label": "First call",
-              "opens": "2026-11-25",
-              "closes": "2027-01-29"
-            }
-          ],
-          "documents": [],
-          "note": "Same dates, plus Universitaly pre-enrolment by 15 July 2027."
         }
+      ],
+      "blocked_pages": [
+        "https://en.unito.it/studying-unito/international-degree-seeking-students/application-international-students"
       ]
     },
     {
@@ -396,30 +351,39 @@
       "domain": "unimi.it",
       "pages": [
         {
-          "url": "https://www.unimi.it/en/study/bachelor-and-master-study/degree-programme-enrolment/enrolment-masters-programme/open-admission-master-programmes",
-          "page_type": "calendar",
+          "url": "https://apply.unimi.it/",
+          "page_type": "news",
           "covers": [
-            "Physics",
             "Economics"
           ],
           "language": "en",
-          "intake_shown": "2026/27",
+          "intake_shown": "2027/28",
           "windows_for_non_eu_abroad": [],
           "documents": [],
-          "note": "Still on 2026/27 (visa applicants had 22 January to 30 April 2026). Physics is taught in Italian. Good live test for the tool."
+          "note": "Application portal home page with the latest news. On 21 December 2026 it said 2027/28 applications are opening soon. Physics is taught in Italian."
         },
         {
-          "url": "https://eps.cdl.unimi.it/en/enrolment",
-          "page_type": "course",
+          "url": "https://apply.unimi.it/news/new/13-202728-applications-opening-soon",
+          "page_type": "news",
           "covers": [
             "Economics"
           ],
           "language": "en",
-          "intake_shown": "2026/27",
-          "windows_for_non_eu_abroad": [],
+          "intake_shown": "2027/28",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "Open-access master's, visa applicants",
+              "opens": "2027-01-20",
+              "closes": "2027-03-31"
+            }
+          ],
           "documents": [],
-          "note": "Economics and Political Science, in English. Still on 2026/27."
+          "note": "Published 21 December 2026. Deadlines vary by programme. One-year page: a new page is expected for the next intake."
         }
+      ],
+      "blocked_pages": [
+        "https://www.unimi.it/en/study/bachelor-and-master-study/degree-programme-enrolment/enrolment-masters-programme/open-admission-master-programmes",
+        "https://eps.cdl.unimi.it/en/enrolment"
       ]
     }
   ]
