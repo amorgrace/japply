@@ -1048,7 +1048,7 @@
       "domain": "unich.it",
       "pages": [
         {
-          "url": "https://www.unich.it/international/international-students-degree-seekers/admission-procedure",
+          "url": "https://orientamento.unich.it/attivita/atti/international-students",
           "page_type": "admissions",
           "covers": [
             "Archaeology",
@@ -1516,7 +1516,7 @@
       "domain": "univpm.it",
       "pages": [
         {
-          "url": "https://www.international.univpm.it/international-admissions/",
+          "url": "https://www.univpm.it/Entra/Univpm_International_Website/L/1",
           "page_type": "admissions",
           "covers": [
             "Agricultural Science",
@@ -1553,29 +1553,9 @@
       "name": "Mediterranea University of Reggio Calabria",
       "country": "IT",
       "domain": "unirc.it",
-      "pages": [
-        {
-          "url": "https://www.international.unirc.it/en/international/international-student/admission-and-access-study-courses",
-          "page_type": "admissions",
-          "covers": [
-            "Agricultural Science",
-            "Civil Engineering",
-            "Design",
-            "Economics",
-            "Education",
-            "Electronic Engineering",
-            "Energy Engineering",
-            "Environmental Engineering",
-            "Food Science",
-            "Forestry",
-            "Telecommunications Engineering"
-          ],
-          "language": "en",
-          "intake_shown": "unclear",
-          "windows_for_non_eu_abroad": [],
-          "documents": [],
-          "note": "Official page found by search. Its dates have not been read yet."
-        }
+      "pages": [],
+      "blocked_pages": [
+        "https://www.international.unirc.it/en/international/international-student/admission-and-access-study-courses"
       ]
     },
     {
@@ -1758,7 +1738,7 @@
       "domain": "poliba.it",
       "pages": [
         {
-          "url": "https://poliba.it/en/ammissioni-corsi-di-laurea-di-2deg-livello",
+          "url": "https://orientami.poliba.it/studenti-stranieri-poliba-politecnico-di-bari/",
           "page_type": "admissions",
           "covers": [
             "Biomedical Engineering",
@@ -1777,7 +1757,7 @@
             "Safety Engineering",
             "Telecommunications Engineering"
           ],
-          "language": "en",
+          "language": "it",
           "intake_shown": "unclear",
           "windows_for_non_eu_abroad": [],
           "documents": [],
@@ -1950,27 +1930,9 @@
       "name": "Uninettuno University",
       "country": "IT",
       "domain": "uninettunouniversity.net",
-      "pages": [
-        {
-          "url": "https://www.uninettunouniversity.net/en/immatricolazione.aspx",
-          "page_type": "admissions",
-          "covers": [
-            "Civil Engineering",
-            "Cognitive Science",
-            "Communication and Media",
-            "Computer Engineering",
-            "Digital Humanities",
-            "Law",
-            "Management",
-            "Management Engineering",
-            "Psychology"
-          ],
-          "language": "en",
-          "intake_shown": "unclear",
-          "windows_for_non_eu_abroad": [],
-          "documents": [],
-          "note": "Official page found by search. Its dates have not been read yet."
-        }
+      "pages": [],
+      "blocked_pages": [
+        "https://www.uninettunouniversity.net/en/immatricolazione.aspx"
       ]
     },
     {
@@ -2073,12 +2035,12 @@
       "domain": "univda.it",
       "pages": [
         {
-          "url": "https://www.univda.it/international/en/international-student-applying-for-a-visa/",
+          "url": "https://www.univda.it/servizi/diritto-allo-studio-e-tasse/studenti-internazionali-richiedenti-visto-o-con-titolo-di-studio-conseguito-allestero/studenti-internazionali-richiedenti-visto/",
           "page_type": "admissions",
           "covers": [
             "Economics"
           ],
-          "language": "en",
+          "language": "it",
           "intake_shown": "unclear",
           "windows_for_non_eu_abroad": [],
           "documents": [],
@@ -2239,35 +2201,9 @@
       "name": "University of Brescia",
       "country": "IT",
       "domain": "unibs.it",
-      "pages": [
-        {
-          "url": "https://www.unibs.it/en/international/degree-seeking-students/admission/pre-evaluation-masters-degrees",
-          "page_type": "admissions",
-          "covers": [
-            "Agricultural Science",
-            "Civil Engineering",
-            "Computer Engineering",
-            "Data Science",
-            "Electronic Engineering",
-            "Environmental Engineering",
-            "Finance",
-            "Law",
-            "Management",
-            "Management Engineering",
-            "Marketing",
-            "Mechanical Engineering",
-            "Medical Biotechnology",
-            "Nursing and Midwifery",
-            "Public Administration",
-            "Robotics and Automation Engineering",
-            "Sports Science"
-          ],
-          "language": "en",
-          "intake_shown": "unclear",
-          "windows_for_non_eu_abroad": [],
-          "documents": [],
-          "note": "Official page found by search. Its dates have not been read yet."
-        }
+      "pages": [],
+      "blocked_pages": [
+        "https://www.unibs.it/en/international/degree-seeking-students/admission/pre-evaluation-masters-degrees"
       ]
     },
     {
@@ -2741,7 +2677,7 @@
       "domain": "unifg.it",
       "pages": [
         {
-          "url": "https://unifg.it/en/study/degree-courses/enrollments/enrollment-procedure",
+          "url": "https://www.unifg.it/en/study/degree-courses/enrollment-guide/enrollment-international-students",
           "page_type": "admissions",
           "covers": [
             "Advertising and Public Communication",
@@ -2867,32 +2803,9 @@
       "name": "University of Insubria",
       "country": "IT",
       "domain": "uninsubria.it",
-      "pages": [
-        {
-          "url": "https://www.uninsubria.it/servizi/vivere-insubria/immatricolarsi-e-iscriversi/immatricolazioni/studenti-non-ue-residenti",
-          "page_type": "admissions",
-          "covers": [
-            "Biology",
-            "Biotechnology",
-            "Chemistry",
-            "Communication and Media",
-            "Computer Science",
-            "Environmental Engineering",
-            "Environmental Science",
-            "Languages for International Communication",
-            "Linguistics",
-            "Management",
-            "Mathematics",
-            "Physics",
-            "Sports Science",
-            "Tourism"
-          ],
-          "language": "it",
-          "intake_shown": "unclear",
-          "windows_for_non_eu_abroad": [],
-          "documents": [],
-          "note": "Official page found by search. Its dates have not been read yet."
-        }
+      "pages": [],
+      "blocked_pages": [
+        "https://www.uninsubria.it/servizi/vivere-insubria/immatricolarsi-e-iscriversi/immatricolazioni/studenti-non-ue-residenti"
       ]
     },
     {
@@ -3664,40 +3577,9 @@
       "name": "University of Sassari",
       "country": "IT",
       "domain": "uniss.it",
-      "pages": [
-        {
-          "url": "https://en.uniss.it/study/some-good-reasons-study-sassari/enrolment-procedures-international-students",
-          "page_type": "admissions",
-          "covers": [
-            "Agricultural Science",
-            "Animal Science",
-            "Archaeology",
-            "Architecture",
-            "Biology",
-            "Chemistry",
-            "Economics",
-            "Education",
-            "Environmental Science",
-            "Food Science",
-            "Forestry",
-            "History",
-            "Languages for International Communication",
-            "Law",
-            "Literature and Philology",
-            "Management",
-            "Medical Biotechnology",
-            "Nursing and Midwifery",
-            "Philosophy",
-            "Political Science",
-            "Social Work",
-            "Urban Planning"
-          ],
-          "language": "en",
-          "intake_shown": "unclear",
-          "windows_for_non_eu_abroad": [],
-          "documents": [],
-          "note": "Official page found by search. Its dates have not been read yet."
-        }
+      "pages": [],
+      "blocked_pages": [
+        "https://www.uniss.it/en/teaching/student-services/guide-studenti/enrollment-non-eu-students"
       ]
     },
     {
@@ -3733,7 +3615,7 @@
       "domain": "units.it",
       "pages": [
         {
-          "url": "https://portale.units.it/en/international/destination-units/degree-seekers/pre-enrollment-visa-applicants",
+          "url": "https://apply.units.it/",
           "page_type": "admissions",
           "covers": [
             "Actuarial and Financial Sciences",
