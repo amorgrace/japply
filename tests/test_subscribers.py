@@ -265,3 +265,21 @@ def test_page_text_cannot_add_markup_to_an_alert():
     change = Change(page=page, added=["<script>x</script>"], removed=[])
     html = page_changes({change: page.covers}).as_html()
     assert "<script" not in html and "<b>" not in html and '&b="' not in html
+
+
+def test_one_visitor_cannot_sign_up_without_end(emails, monkeypatch):
+    monkeypatch.setattr(subscribers.by_visitor, "most", 2)
+    assert [sign_up(f"{n}@example.com") for n in range(3)] == [202, 202, 429]
+    assert len(emails()) == 2
+
+
+def test_all_sign_ups_together_are_limited(emails, monkeypatch):
+    monkeypatch.setattr(subscribers.by_everyone, "most", 2)
+    assert [sign_up(f"{n}@example.com") for n in range(3)] == [202, 202, 429]
+    assert len(emails()) == 2
+
+
+def test_bot_that_fills_the_hidden_field_gets_no_email(emails):
+    form = {"email": "a@example.com", "course": "Physics", "accept_terms": True, "nickname": "x"}
+    assert client.post("/api/subscriptions", json=form).status_code == 202
+    assert emails() == []

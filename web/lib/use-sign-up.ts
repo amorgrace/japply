@@ -42,6 +42,7 @@ export function useSignUp() {
   const [matches, setMatches] = useState<Matches>();
   const [email, setEmail] = useState("");
   const [accepted, setAccepted] = useState(false);
+  const [nickname, setNickname] = useState(""); // hidden, so only a bot fills it in
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<{ field: "email" | "terms" | "form"; text: string }>();
   const emailInput = useRef<HTMLInputElement>(null);
@@ -113,12 +114,14 @@ export function useSignUp() {
     setError(undefined);
     setSending(true);
     try {
-      await signUp(address, course);
+      await signUp(address, course, nickname);
       setStep(LAST_STEP + 1);
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 422) {
         setError({ field: "email", text: "That address doesn't look right. Check it and try again." });
         emailInput.current?.focus();
+      } else if (failure instanceof ApiError && failure.status === 429) {
+        setError({ field: "form", text: "We've had too many sign-ups today. Try again tomorrow." });
       } else {
         setError({ field: "form", text: "We couldn't send the email just now. Try again in a minute." });
       }
@@ -156,6 +159,8 @@ export function useSignUp() {
       setAccepted(value);
       setError(undefined);
     },
+    nickname,
+    setNickname,
     sending,
     error,
     submit,

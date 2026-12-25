@@ -28,7 +28,8 @@ export default function TermsPage() {
         <p>
           Your email address, the country, degree and course you picked, and when you accepted
           these terms. We use them only to send you these emails, and we don&apos;t sell them. Our
-          email provider handles your address to deliver the messages.
+          email provider handles your address to deliver the messages. When you sign up, we also hold
+          your internet address for a day, to stop bots.
         </p>
 
         <h2>How to stop</h2>

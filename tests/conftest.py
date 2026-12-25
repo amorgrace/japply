@@ -9,7 +9,7 @@ import pytest  # noqa: E402
 from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-from japply import main, watcher  # noqa: E402
+from japply import main, subscribers, watcher  # noqa: E402
 from japply.config import settings  # noqa: E402
 from japply.db import Base, Session  # noqa: E402
 
@@ -24,6 +24,8 @@ def database(tmp_path, monkeypatch):
     Base.metadata.create_all(engine)
     Session.configure(bind=engine)
     monkeypatch.setattr(settings, "output_dir", tmp_path)
+    subscribers.by_visitor.reset()
+    subscribers.by_everyone.reset()
 
 
 @pytest.fixture

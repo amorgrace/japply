@@ -183,6 +183,16 @@ export function Journey() {
 
               <section className={styles.panel} data-place={place(2)} inert={step !== 2}>
                 <form id="journey-form" onSubmit={form.submit} noValidate>
+                  <div hidden>
+                    <input
+                      name="nickname"
+                      aria-label="Leave this empty"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={form.nickname}
+                      onChange={(event) => form.setNickname(event.target.value)}
+                    />
+                  </div>
                   <label className={styles.terms}>
                     <input
                       ref={termsInput}

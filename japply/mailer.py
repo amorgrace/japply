@@ -29,8 +29,10 @@ def send(email, to=None, unsubscribe=None):
 
     message = EmailMessage()
     message["Subject"] = email.subject
-    message["From"] = formataddr((SENDER_NAME, settings.smtp_user))
+    message["From"] = formataddr((SENDER_NAME, settings.mail_from or settings.smtp_user))
     message["To"] = to
+    if settings.reply_to:
+        message["Reply-To"] = settings.reply_to
     if unsubscribe:
         message["List-Unsubscribe"] = f"<{unsubscribe}>"
     message.set_content(text)
