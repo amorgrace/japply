@@ -101,6 +101,21 @@ def watched_subjects():
     }
 
 
+def courses_at(school):
+    """Map the names of a school's courses, in English and Italian, to (course, subjects)."""
+    named = {}
+    for item in _read(settings.course_list)["courses"]:
+        if item["school"] == school:
+            for name in filter(None, (item["name"], item.get("original_name"))):
+                known = named.setdefault(name, (item["name"], set()))
+                known[1].update(_subjects(item))
+    return named
+
+
+def today_in_italy():
+    return datetime.now(ZoneInfo("Europe/Rome")).date()
+
+
 def call_status(windows, today):
     """Return (status, opens, closes) for the window that matters most today."""
     windows = [
@@ -122,7 +137,7 @@ def call_status(windows, today):
 
 def find_matches(course):
     nearest = [course, *related_subjects()[course]]
-    today = datetime.now(ZoneInfo("Europe/Rome")).date()
+    today = today_in_italy()
     watched = watched_subjects()
     exact, close = [], []
     for item in _read(settings.course_list)["courses"]:
