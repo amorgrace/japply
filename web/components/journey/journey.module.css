@@ -16,6 +16,21 @@
   margin: clamp(12px, 5svh, 64px) auto 0;
 }
 
+.screen[data-done="true"] .panel:not([data-place="current"]) {
+  display: none; /* or the hidden course list would keep the page tall */
+}
+
+/* The last screen has the most to read, so the view gets lower and stays clear of the words. */
+@media (min-width: 861px) {
+  .screen[data-done="true"] .landscape {
+    --height: max(30svh, 17vw);
+  }
+
+  .screen[data-done="true"] .content {
+    padding-bottom: max(24svh, 13.6vw);
+  }
+}
+
 /* The sentence grows a line at a time as you answer. */
 
 .sentence {
@@ -48,7 +63,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
+  color: var(--accent);
   font: inherit;
   letter-spacing: inherit;
   text-align: start;
@@ -70,15 +85,6 @@
     drop-shadow(0 var(--edge) 0 var(--ink)) drop-shadow(0 calc(-1 * var(--edge)) 0 var(--ink));
 }
 
-/* Small text would clog up, so an address keeps dark letters over a flag line. */
-.address .flag {
-  padding-block: 0 0.16em;
-  background: var(--flag) 0 100% / 100% 0.12em no-repeat;
-  -webkit-text-fill-color: currentcolor;
-  letter-spacing: inherit;
-  filter: none;
-}
-
 .answer.address {
   font-size: 0.62em;
 }
@@ -90,10 +96,7 @@
 
 button.answer {
   cursor: pointer;
-}
-
-button.answer .flag {
-  text-decoration: underline var(--ink);
+  text-decoration: underline;
   text-decoration-thickness: 0.055em;
   text-underline-offset: 0.12em;
 }
@@ -109,7 +112,7 @@ button.answer .flag {
   border-radius: 0;
   background: none;
   color: var(--ink);
-  caret-color: var(--red);
+  caret-color: var(--accent);
   font: inherit;
   letter-spacing: inherit;
 }
@@ -120,7 +123,7 @@ button.answer .flag {
 
 .line input:focus {
   outline: none;
-  border-image: var(--flag) 1;
+  border-color: var(--accent);
 }
 
 .line input[type="email"] {
@@ -238,7 +241,7 @@ button.answer .flag {
 
 .options button:active:not(.link),
 .options button[aria-current] {
-  background: #dcefe1;
+  background: #f3e8d3;
 }
 
 .options small {
@@ -335,7 +338,7 @@ button.answer .flag {
   position: absolute;
   right: 8vw;
   bottom: 78%;
-  width: calc(var(--height) * 0.3);
+  width: calc(var(--height) * 0.17);
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--flag);
@@ -369,10 +372,6 @@ button.answer .flag {
   .screen[data-done="true"] .landscape {
     bottom: calc(100lvh - 100svh);
     box-shadow: 0 100px 0 #7fae93;
-  }
-
-  .screen[data-done="true"] .panel:not([data-place="current"]) {
-    display: none;
   }
 }
 

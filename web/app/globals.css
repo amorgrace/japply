@@ -1,10 +1,10 @@
-/* Beige paper, dark brown ink and the colours of the Italian flag. */
+/* Beige paper, brown ink, and the Italian flag for a few small things. */
 :root {
   --beige: #ecdfc6;
   --paper: #fdf9f0;
   --ink: #33261a;
   --soft: #6b563b;
-  --accent: #00703a; /* flag green, darkened so words read well on beige */
+  --accent: #8a5628;
   --green: #008c45;
   --white: #fffdf7;
   --red: #cd212a;
@@ -121,6 +121,23 @@ button,
 
 .button:disabled {
   opacity: 0.5;
+}
+
+/* Sits in a button while it waits for an answer. */
+.spinner {
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.6em;
+  border: 0.16em solid rgb(255 255 255 / 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 550ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .button.quiet {
@@ -299,6 +316,10 @@ button,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1.6s;
+  }
+
   .loading-bar::before {
     width: 100%;
     animation: breathe 1.6s ease-in-out infinite alternate;

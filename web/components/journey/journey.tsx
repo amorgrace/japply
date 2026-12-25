@@ -64,7 +64,7 @@ export function Journey() {
 
             <div className={styles.sentence}>
               <Line>
-                I&apos;m going to <Answer locked>Italy</Answer>
+                I&apos;m going to <Answer locked flag>Italy</Answer>
               </Line>
               {step >= 1 && (
                 <Line>
@@ -205,6 +205,7 @@ export function Journey() {
                   </p>
                   <div className={styles.actions}>
                     <button type="submit" className="button" aria-disabled={form.sending}>
+                      {form.sending && <span className="spinner" aria-hidden="true" />}
                       {form.sending ? "Sending…" : "Get call alerts"}
                     </button>
                     <Back onClick={() => setStep(1)} />
@@ -248,8 +249,9 @@ function Line({ late = false, children }: { late?: boolean; children: ReactNode 
   );
 }
 
-function Answer({ locked = false, address = false, onEdit, label, children }: {
+function Answer({ locked = false, flag = false, address = false, onEdit, label, children }: {
   locked?: boolean;
+  flag?: boolean;
   address?: boolean;
   onEdit?: () => void;
   label?: string;
@@ -258,18 +260,18 @@ function Answer({ locked = false, address = false, onEdit, label, children }: {
   if (onEdit) {
     return (
       <button type="button" className={styles.answer} onClick={onEdit} title={label}>
-        <span className={styles.flag}>{children}</span>
+        {children}
       </button>
     );
   }
   return (
     <strong className={`${styles.answer} ${address ? styles.address : ""}`} data-locked={locked}>
-      <span className={styles.flag}>{children}</span>
+      {flag ? <span className={styles.flag}>{children}</span> : children}
       {locked && (
         <>
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-            <rect x="3" y="7" width="10" height="7" rx="1.5" fill="url(#flag)" stroke="currentColor" />
+            <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
           </svg>
           <span className="sr-only">(can&apos;t be changed yet)</span>
         </>

@@ -36,6 +36,7 @@ export function UnsubscribeForm() {
       <h1>Stop Japply emails?</h1>
       <p className="lead">This ends every alert for your address and deletes it from our list.</p>
       <button type="button" className="button" disabled={state === "working"} onClick={stop}>
+        {state === "working" && <span className="spinner" aria-hidden="true" />}
         Stop emails
       </button>
       <p className="error" role="alert">

@@ -38,9 +38,7 @@ TITLE = (
 SUBTITLE = f"margin:0 0 4px;{FONT}font-size:20px;line-height:1.3;font-weight:700;color:#33261a;"
 # Keeps the first words of the email out of the inbox preview.
 PADDING = "&#847;&zwnj;&nbsp;" * 60
-LINK = "color:#33261a;text-decoration:underline;"
-EDGE = "1px solid #cfb78c"  # so the white part shows on white
-FLAG = ("#008c45", "#fffdf7", "#cd212a")
+LINK = "color:#8a5628;text-decoration:underline;"
 
 
 @dataclass
@@ -90,7 +88,6 @@ class Email:
 <tr><td style="font-size:0;line-height:0;">
 <img src="cid:picture" width="600" alt="Japply by amor" style="display:block;width:100%;height:auto;border:0;{FONT}font-size:24px;line-height:1.5;font-weight:700;color:#33261a;">
 </td></tr>
-<tr><td>{_ribbon(8)}</td></tr>
 <tr><td class="inner" bgcolor="#fdf9f0" style="padding:38px 40px 18px;background-color:#fdf9f0;border-radius:0 0 18px 18px;">
 <h1 style="{TITLE}">{escape(self.title)}</h1>
 {"".join(self.blocks)}
@@ -102,28 +99,6 @@ class Email:
 </body>
 </html>
 """
-
-
-def _ribbon(height, width="100%", edge="0"):
-    """The Italian flag as a strip. Mail apps drop gradients, so it is three table cells."""
-    cells = "".join(
-        f'<td width="33%" height="{height}" bgcolor="{colour}" style="background-color:{colour};'
-        f'font-size:0;line-height:0;height:{height}px;">&nbsp;</td>'
-        for colour in FLAG
-    )
-    return (
-        f'<table role="presentation" width="{width}" cellpadding="0" cellspacing="0" border="0" style="border:{edge};">'
-        f"<tr>{cells}</tr></table>"
-    )
-
-
-def _small_flag():
-    """A flag that sits in a line of text, before a link."""
-    cells = "".join(
-        f'<span style="background-color:{colour};font-size:11px;line-height:1;">&nbsp;&nbsp;</span>'
-        for colour in FLAG
-    )
-    return f'<span aria-hidden="true" style="border:{EDGE};white-space:nowrap;font-size:11px;line-height:1;">{cells}</span>&nbsp; '
 
 
 def _paragraph(text, style=TEXT):
@@ -200,7 +175,7 @@ def _add_courses(email, title, found):
         about = ", ".join(details)
         note = " ".join(filter(None, [f"{about[0].upper()}{about[1:]}.", warning]))
         rows.append(
-            f'<p style="{TEXT}margin-bottom:18px;">{_small_flag()}<a href="{escape(match.url)}" '
+            f'<p style="{TEXT}margin-bottom:18px;"><a href="{escape(match.url)}" '
             f'style="{LINK}font-weight:700;">{escape(match.course)}</a><br>{escape(match.school)}'
             f'<br><span style="font-size:14px;color:#6b563b;">{escape(note)}</span></p>'
         )
@@ -247,7 +222,7 @@ def _text_lines(title, lines):
     return [title, *shown, ""]
 
 
-def _html_lines(title, lines, colour, strip=""):
+def _html_lines(title, lines, colour, mark):
     if not lines:
         return ""
     style = f"margin:0 0 6px;{FONT}font-size:16px;line-height:1.45;color:{colour};"
@@ -256,7 +231,7 @@ def _html_lines(title, lines, colour, strip=""):
         shown.append(_paragraph(f"...and {len(lines) - MAX_LINES_SHOWN} more lines", SMALL))
     return (
         _paragraph(title, f"{SMALL}font-weight:700;padding:12px 0 6px;")
-        + f'{strip}<div style="margin:0 0 14px;padding:10px 0 2px;">'
+        + f'<div style="margin:0 0 14px;padding:2px 0 2px 16px;border-left:3px solid {mark};">'
         + "".join(shown)
         + "</div>"
     )
@@ -286,8 +261,8 @@ def page_changes(changes, broken=()):
             _section(
                 f'<h2 style="{SUBTITLE}">{escape(page.school)}</h2>'
                 + _paragraph(named, SMALL)
-                + _html_lines("New on the page", change.added, "#33261a", _ribbon(5, 96, EDGE))
-                + _html_lines("Removed from the page", change.removed, "#6b563b")
+                + _html_lines("New on the page", change.added, "#33261a", "#8a5628")
+                + _html_lines("Removed from the page", change.removed, "#6b563b", "#dcc7a1")
                 + _button("Open the official page", page.url)
             )
         )
@@ -295,7 +270,7 @@ def page_changes(changes, broken=()):
         warning = "Japply can't read these pages now, so check them yourself:"
         email.text += [warning, *(f"  {p.school}: {p.url} ({p.detail})" for p in broken), ""]
         rows = "".join(
-            f'<p style="{TEXT}">{_small_flag()}<a href="{escape(p.url)}" style="{LINK}">{escape(p.school)}</a>'
+            f'<p style="{TEXT}"><a href="{escape(p.url)}" style="{LINK}">{escape(p.school)}</a>'
             f'<br><span style="font-size:14px;color:#6b563b;">{escape(p.detail or "")}</span></p>'
             for p in broken
         )
