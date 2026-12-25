@@ -80,30 +80,6 @@
       "domain": "unipv.it",
       "pages": [
         {
-          "url": "https://en.unipv.it/en/education/bachelors-and-masters-degree-programs/how-apply/how-apply-masters-degree-programs",
-          "page_type": "calendar",
-          "covers": [
-            "Physics",
-            "Economics"
-          ],
-          "language": "en",
-          "intake_shown": "2027/28",
-          "windows_for_non_eu_abroad": [
-            {
-              "label": "Call 1",
-              "opens": "2026-11-12",
-              "closes": "2026-11-18"
-            },
-            {
-              "label": "Call 2",
-              "opens": "2027-01-12",
-              "closes": "2027-01-20"
-            }
-          ],
-          "documents": [],
-          "note": "Pavia's pages disagree on call 3 (12 to 22 March 2027) and call 4 (6 to 12 June 2027): this page allows applicants abroad if places remain, the news page does not. Physical Sciences is taught in English and Italian; Finance is in English. Both have open access."
-        },
-        {
           "url": "https://apply.unipv.eu/en_GB/news/new/93-application-calendar-202728",
           "page_type": "news",
           "covers": [
@@ -125,8 +101,11 @@
             }
           ],
           "documents": [],
-          "note": "One-year page: a new page is expected for the next intake."
+          "note": "One-year page: a new page is expected for the next intake. Applicants abroad can use calls 1 and 2 only. The blocked course page says calls 3 and 4 (12 to 22 March and 6 to 12 June 2027) are open to them if places remain."
         }
+      ],
+      "blocked_pages": [
+        "https://en.unipv.it/en/education/bachelors-and-masters-degree-programs/how-apply/how-apply-masters-degree-programs"
       ]
     },
     {

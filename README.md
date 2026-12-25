@@ -32,6 +32,8 @@ The first check only saves each page. Later checks compare against the saved cop
 Checks run every day at `CHECK_HOUR` while the app is running, and at startup if the last one was over a day ago.
 A page that can't be read three checks in a row is reported by email too.
 
+To run one check without starting the app, use `python scripts/check_now.py`.
+
 The API has no login, so keep it on your own computer for now.
 
 ## Check which pages can be fetched
