@@ -5,7 +5,15 @@
   --ink: #33261a;
   --soft: #6b563b;
   --accent: #00703a; /* flag green, darkened so words read well on beige */
+  --green: #008c45;
+  --white: #fffdf7;
   --red: #cd212a;
+  --flag: linear-gradient(
+    90deg,
+    var(--green) 33.3%,
+    var(--white) 33.3% 66.6%,
+    var(--red) 66.6%
+  );
   --arrive: cubic-bezier(0.16, 1, 0.3, 1);
   --display: var(--font-spartan), "Futura", Arial, sans-serif;
   --gutter: max(clamp(20px, 5vw, 72px), env(safe-area-inset-left, 0px));
@@ -275,7 +283,7 @@ button,
   inset: 0 auto 0 0;
   width: 40%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #008c45 33.3%, #fffdf7 33.3% 66.6%, var(--red) 66.6%);
+  background: var(--flag);
   animation: cross 1.3s cubic-bezier(0.6, 0, 0.4, 1) infinite;
   content: "";
 }

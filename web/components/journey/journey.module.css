@@ -48,11 +48,35 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: inherit;
   font: inherit;
   letter-spacing: inherit;
   text-align: start;
   overflow-wrap: anywhere;
+}
+
+/* The flag shows through the letters. The dark edge keeps the white part readable on beige. */
+.flag {
+  --edge: max(0.02em, 0.7px);
+  padding-block: 0.12em;
+  background: var(--flag);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  letter-spacing: 0;
+  filter: drop-shadow(var(--edge) 0 0 var(--ink)) drop-shadow(calc(-1 * var(--edge)) 0 0 var(--ink))
+    drop-shadow(0 var(--edge) 0 var(--ink)) drop-shadow(0 calc(-1 * var(--edge)) 0 var(--ink));
+}
+
+/* Small text would clog up, so an address keeps dark letters over a flag line. */
+.address .flag {
+  padding-block: 0 0.16em;
+  background: var(--flag) 0 100% / 100% 0.12em no-repeat;
+  -webkit-text-fill-color: currentcolor;
+  letter-spacing: inherit;
+  filter: none;
 }
 
 .answer.address {
@@ -61,13 +85,15 @@
 
 .answer svg {
   width: 0.36em;
-  margin-inline-start: 0.14em;
-  opacity: 0.75;
+  margin-inline-start: 0.2em;
 }
 
 button.answer {
   cursor: pointer;
-  text-decoration: underline;
+}
+
+button.answer .flag {
+  text-decoration: underline var(--ink);
   text-decoration-thickness: 0.055em;
   text-underline-offset: 0.12em;
 }
@@ -82,8 +108,8 @@ button.answer {
   border-bottom: 0.06em solid var(--ink);
   border-radius: 0;
   background: none;
-  color: var(--accent);
-  caret-color: var(--accent);
+  color: var(--ink);
+  caret-color: var(--red);
   font: inherit;
   letter-spacing: inherit;
 }
@@ -94,7 +120,7 @@ button.answer {
 
 .line input:focus {
   outline: none;
-  border-color: var(--accent);
+  border-image: var(--flag) 1;
 }
 
 .line input[type="email"] {
@@ -312,7 +338,8 @@ button.answer {
   width: calc(var(--height) * 0.3);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--red);
+  background: var(--flag);
+  box-shadow: 0 0 5px rgb(80 55 20 / 0.3);
   transform: translate(calc(var(--stop) * -4vw), calc(var(--stop) * 16%));
   transition: transform 1200ms cubic-bezier(0.65, 0, 0.2, 1);
 }
@@ -346,6 +373,13 @@ button.answer {
 
   .screen[data-done="true"] .panel:not([data-place="current"]) {
     display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .flag {
+    background: none;
+    -webkit-text-fill-color: currentcolor;
   }
 }
 
