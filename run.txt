@@ -1,6 +1,6 @@
 clear
 source .venv/bin/activate
 pip install -q -r requirements.txt
-python scripts/check_pages.py 2>&1 | grep -v -i -e ssl -e warnings.warn
 python -c "from japply import emails, mailer; print(mailer.send(emails.sample()))"
+python scripts/check_pages.py 2>&1 | grep -v -i -e ssl -e warnings.warn
 bash scripts/start.sh
