@@ -75,6 +75,24 @@ The full results, including the text of each page, are saved in `output/`.
 | `BLOCKED` | The site refused the request or showed a bot check |
 | `ERROR` | Timeout, certificate problem, missing page or similar |
 
+## Course and school data
+
+| File | What it holds |
+| --- | --- |
+| `data/italy_schools.json` | The universities, with the official admissions page to watch. Edit by hand |
+| `data/subjects.json` | The subjects a user can pick, the related ones to suggest (closest first) and the Italian degree classes behind each. Edit by hand |
+| `data/italy_courses.json` | Every two-year master's course in Italy, built from Universitaly, the official portal |
+| `data/italy_call_pages.json` | The pages Japply watches |
+
+To refresh the courses, run this. It takes about a minute, and keeps any dates in `windows`:
+
+```
+python scripts/build_courses.py
+```
+
+Medicine, dentistry, veterinary medicine, pharmacy, primary education and the full law degree are missing on purpose:
+in Italy they are single five or six year degrees, not master's courses.
+
 ## Tests
 
 ```
