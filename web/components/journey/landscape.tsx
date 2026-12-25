@@ -11,7 +11,7 @@ const LAYERS = {
   near: { width: 1700, first: 196, gap: 430 },
 };
 
-/** Beige paper cut in layers, with cobalt for the sun and boat and the Italian flag on landmarks. */
+/** Beige paper cut in layers, with the colours of the Italian flag for the sun, sails and landmarks. */
 const COLOURS = {
   distant: "#dcc7a1",
   distantShade: "#cfb78c",
@@ -22,12 +22,11 @@ const COLOURS = {
   shade: "#e3d3b4",
   snow: "#fbf4e6",
   roof: "#8a6b43",
-  accent: "#1d3fd6",
   green: "#008c45",
   white: "#fffdf7",
   red: "#cd212a",
   window: "#6d5334",
-  sea: "#86a0ea",
+  sea: "#7fae93",
 };
 
 function Layer({ name, stop, children }: {
@@ -262,8 +261,9 @@ export function Landscape({ stop }: { stop: number }) {
         <Pine x={1176} base={92} height={46} />
         {/* Boat */}
         <g transform="translate(282 0)">
-          <path fill={COLOURS.wall} d="M1216 88V46c14 12 21 26 23 42Z" />
-          <path fill={COLOURS.accent} d="M1212 88V54c-10 10-15 21-17 34Z" />
+          <path fill={COLOURS.white} d="M1216 88V46c14 12 21 26 23 42Z" />
+          <path fill={COLOURS.red} d="M1228.2 88V59.3C1234.3 68 1237.7 77.6 1239 88Z" />
+          <path fill={COLOURS.green} d="M1212 88V54c-10 10-15 21-17 34Z" />
           <path fill={COLOURS.ink} d="M1188 90h58c-4 7-8 9-14 9h-32c-6 0-10-3-12-9ZM1213 44h2v46h-2z" />
         </g>
       </Layer>

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import styles from "./success-tick.module.css";
 
-const COLOURS = ["#1f8a4c", "#1d3fd6", "#fbf4e6", "#a98a5b", "#86a0ea"];
+const COLOURS = ["#1f8a4c", "#cd212a", "#fbf4e6", "#a98a5b", "#cd212a"];
 
 /**
  * Scraps of paper thrown up from the tick, mostly to the right because it sits at the left edge.

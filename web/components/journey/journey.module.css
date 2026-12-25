@@ -212,7 +212,7 @@ button.answer {
 
 .options button:active:not(.link),
 .options button[aria-current] {
-  background: #dfe6ff;
+  background: #dcefe1;
 }
 
 .options small {
@@ -312,7 +312,7 @@ button.answer {
   width: calc(var(--height) * 0.3);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--red);
   transform: translate(calc(var(--stop) * -4vw), calc(var(--stop) * 16%));
   transition: transform 1200ms cubic-bezier(0.65, 0, 0.2, 1);
 }
@@ -341,7 +341,7 @@ button.answer {
   /* When the browser bar tucks away, more sea shows instead of the list below. */
   .screen[data-done="true"] .landscape {
     bottom: calc(100lvh - 100svh);
-    box-shadow: 0 100px 0 #86a0ea;
+    box-shadow: 0 100px 0 #7fae93;
   }
 
   .screen[data-done="true"] .panel:not([data-place="current"]) {

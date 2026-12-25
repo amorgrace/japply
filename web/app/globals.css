@@ -1,10 +1,11 @@
-/* Beige paper, dark brown ink and one strong blue. */
+/* Beige paper, dark brown ink and the colours of the Italian flag. */
 :root {
   --beige: #ecdfc6;
   --paper: #fdf9f0;
   --ink: #33261a;
   --soft: #6b563b;
-  --accent: #1d3fd6;
+  --accent: #00703a; /* flag green, darkened so words read well on beige */
+  --red: #cd212a;
   --arrive: cubic-bezier(0.16, 1, 0.3, 1);
   --display: var(--font-spartan), "Futura", Arial, sans-serif;
   --gutter: max(clamp(20px, 5vw, 72px), env(safe-area-inset-left, 0px));
@@ -274,7 +275,7 @@ button,
   inset: 0 auto 0 0;
   width: 40%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #008c45 33.3%, #fffdf7 33.3% 66.6%, #cd212a 66.6%);
+  background: linear-gradient(90deg, #008c45 33.3%, #fffdf7 33.3% 66.6%, var(--red) 66.6%);
   animation: cross 1.3s cubic-bezier(0.6, 0, 0.4, 1) infinite;
   content: "";
 }

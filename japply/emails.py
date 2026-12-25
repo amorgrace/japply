@@ -38,7 +38,7 @@ TITLE = (
 SUBTITLE = f"margin:0 0 4px;{FONT}font-size:20px;line-height:1.3;font-weight:700;color:#33261a;"
 # Keeps the first words of the email out of the inbox preview.
 PADDING = "&#847;&zwnj;&nbsp;" * 60
-LINK = "color:#1d3fd6;text-decoration:underline;"
+LINK = "color:#00703a;text-decoration:underline;"
 
 
 @dataclass
@@ -261,7 +261,7 @@ def page_changes(changes, broken=()):
             _section(
                 f'<h2 style="{SUBTITLE}">{escape(page.school)}</h2>'
                 + _paragraph(named, SMALL)
-                + _html_lines("New on the page", change.added, "#33261a", "#1d3fd6")
+                + _html_lines("New on the page", change.added, "#33261a", "#008c45")
                 + _html_lines("Removed from the page", change.removed, "#6b563b", "#dcc7a1")
                 + _button("Open the official page", page.url)
             )
