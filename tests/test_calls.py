@@ -101,7 +101,11 @@ def test_headline_makes_no_claim_that_may_not_fit_everybody(text, covers):
 
 
 def test_dates_that_passed_or_are_unclear_are_not_announced():
-    for text in ("Applications close 5 January 2027", "Applications close 5 March"):
+    for text in (
+        "Applications close 5 January 2027",
+        "Applications close 5 March",
+        "Applications open 10 February 2025",
+    ):
         email = alert(text)
         assert email.subject == "Admission page changed at A"
         assert "couldn't read a clear opening date or deadline" in email.as_text()
@@ -122,3 +126,66 @@ def test_a_reader_that_crashes_does_not_stop_the_alert(monkeypatch):
 
     monkeypatch.setattr("japply.emails.read_calls", crash)
     assert "Applications close 31 March 2027" in alert("Applications close 31 March 2027").as_text()
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Call Two: 1 December 2026 – 1 March 2027", "is open, closes 1 March 2027"),
+        ("Registering\nThe first call for admission is open from 15 January to 15 March 2027.", "opens 15 January 2027, closes 15 March 2027"),
+        ("Enrolment\nVisa applicants must apply by 31 March 2027", "closes 31 March 2027"),
+        ("2027/28 APPLICATIONS NOW OPEN!\n21 Oct 2026", "is open"),  # the day it was posted
+        ("Application open Master's degree PHYSICS(WPH-LM) 2026-11-09 00:00 2027-02-01 23:59 2027-08-31 23:59", "is open"),
+        ("Status Course Call opening date(1) Deadline Non-EU students(1) Deadline EU students(1) Link\nNote\nApplication open Master's degree PHYSICS(WPH-LM) 2026-11-09 00:00 2027-02-01 23:59 2027-08-31 23:59 https://a.it/uploads/2026/11/call.pdf", "is open, closes 1 February 2027 for non-EU students"),
+        ("Course Opening date Deadline for A Deadline for B\nApplication open Physics 2026-11-09 2027-02-01 2027-08-31", "is open"),
+        ("Procedure for admission\nFollow the online pre-evaluation procedure, available from 01/12/2026 to 06/05/2027;\nOffice closed on 24/12/2026", "is open, closes 6 May 2027"),
+        ("Closing date for applications (Section 0)\nAt 1 PM on the 1st March 2027", "closes 1 March 2027"),
+        ("Applications for applicants holding a non-Italian Bachelor’s degree will be accepted from 9 November 2026 to 30 April 2027", "is open, closes 30 April 2027"),
+        ("• The 2027-2028 deadline for visa seeking candidates applying to\none or more programmes on the MoveIN pre -selection platform is\nApril 30, 2027.", "closes 30 April 2027"),
+        ("Bachelor's\nThe first call for admission to Master’s Degree programmes is open from 15 January to 15 March 2027.", "opens 15 January 2027, closes 15 March 2027"),
+        ("Winter Intake\nSummer Intake\nUntil May 5, 2027", None),
+        ("The call center is open", None),
+        ("Application calls\nuntil 15/06/2027", None),
+        ("Applications to the a.y. 2024/2025 are now open!\n1 Oct 2023", None),
+        ("The second call for the Academic Year 2026/2027 is now open.", None),
+        ("2027/28 Applications opening soon!\n21 Dec 2026", None),
+        ("Applications for 2027/2028 are open exclusively to candidates with a diploma.", None),
+        ("Admission\nRegistrations open until 26th January 2027, 1 pm", None),
+        ("Admission\nBy June 15th, 2027: pre-accepted students will have to register", None),
+        ("A partire dal 10 febbraio 2025 i bandi sono pubblicati alla pagina", None),
+    ],
+)  # fmt: skip
+def test_wording_from_real_pages(text, expected):
+    day = date(2026, 12, 25)
+    calls = [call for call in read_calls(text, NAMES).calls if not call.is_past(day)]
+    assert [call.summary(day) for call in calls] == ([expected] if expected else [])
+
+
+def test_calls_for_some_applicants_are_marked():
+    email = alert("Call Three: 1 April 2027 – 1 June 2027 (only for EU students)")
+    assert "Only some applicants can use this one" in email.as_text()
+    assert "2027" not in email.subject
+
+
+def test_two_ranges_under_one_title_are_both_read():
+    text = "APPLICATION\nSUBMISSION DEADLINES\n01/12/2026 - 15/01/2027 16/01/2027 – 06/05/2027"
+    assert windows(text) == [("2026-12-01", "2027-01-15"), ("2027-01-16", "2027-05-06")]
+
+
+@pytest.mark.parametrize(
+    "text, limited",
+    [
+        ("All other candidates (EU or equivalent): application deadline set on July 30, 2027.", True),
+        ("Call for EU and non-EU students closes July 30, 2027", False),
+        ("Call for non-EU citizens closes July 30, 2027", False),
+        ("Call closes July 30, 2027", False),
+    ],
+)
+def test_deadlines_for_eu_students_are_marked(text, limited):
+    assert read_calls(text).calls[0].limited is limited
+
+
+def test_open_call_without_a_year_says_so():
+    email = alert("The Call for Applications is now open.")
+    assert "check that this is the call for your year" in email.as_text()
+    assert email.title == "A changed its admission page"

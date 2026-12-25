@@ -4,13 +4,15 @@ Pages whose dates were read by a person are compared with what that person found
 """
 
 import json
+import re
 import sys
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from japply.calls import read_calls  # noqa: E402
+from japply.calls import MONTHS, read_calls  # noqa: E402
 from japply.config import settings  # noqa: E402
 from japply.courses import courses_at, today_in_italy  # noqa: E402
 from japply.fetcher import READABLE, fetch_all, load_targets  # noqa: E402
@@ -29,6 +31,24 @@ def known_deadlines():
     return known
 
 
+def wording(text, day):
+    """The lines that mention a day, to see why its date wasn't read."""
+    day = date.fromisoformat(day)
+    months = "|".join(name for name, number in MONTHS.items() if number == day.month)
+    pattern = re.compile(
+        rf"\b0?{day.day}(?:st|nd|rd|th|°|º)?\s+(?:of\s+)?(?:{months})\b"
+        rf"|\b(?:{months})\.?\s+0?{day.day}\b"
+        rf"|\b0?{day.day}[/.]0?{day.month}[/.]|\b{day}\b",
+        re.I,
+    )
+    lines = text.splitlines()
+    return [
+        " | ".join(line[:200] for line in lines[max(0, i - 2) : i + 1])
+        for i, line in enumerate(lines)
+        if pattern.search(line)
+    ]
+
+
 def main():
     today, known = today_in_italy(), known_deadlines()
     targets = load_targets(settings.school_list)
@@ -44,7 +64,8 @@ def main():
         report.append(f"{row['school']}: {row['url']}")
         for call in calls:
             name = f"{call.course}: " if call.course else ""
-            report.append(f"  {name}{call.summary(today)}\n    {call.quote}")
+            limit = " (only for some applicants)" if call.limited else ""
+            report.append(f"  {name}{call.summary(today)}{limit}\n    {call.quote}")
         if calls or expected:
             print(row["school"][:45])
             for call in calls[:MAX_CALLS]:
@@ -55,6 +76,8 @@ def main():
             line = f"  NOT READ: deadline {', '.join(sorted(expected - found))}"
             report.append(line)
             print(line)
+            for day in sorted(expected - found):
+                report += [f"    {found_in}" for found_in in wording(row["text"], day)]
 
     path = settings.output_dir / "dates.txt"
     path.parent.mkdir(exist_ok=True)
