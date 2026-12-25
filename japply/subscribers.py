@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import delete, func, select, update
 
-from japply import mailer
+from japply import emails, mailer
 from japply.config import settings
 from japply.courses import (
     Matches,
@@ -29,15 +29,6 @@ TERMS_VERSION = "2026-12-25"  # change it with web/app/terms/page.tsx
 RESEND_AFTER = timedelta(minutes=5)
 FORGET_AFTER = timedelta(days=7)
 MAX_UNCONFIRMED = 5  # per address, so nobody can flood a stranger's inbox
-MAX_COURSES = 10  # per section in the welcome email
-WHEN = {
-    "open": "open now",
-    "upcoming": "not open yet",
-    "unknown": "check the site for dates",
-    "closed": "closed",
-}
-
-TAUGHT_IN = {"en": "in English", "it": "in Italian", "mixed": "partly in English"}
 
 router = APIRouter(prefix="/api", tags=["website"])
 
@@ -105,9 +96,12 @@ def sign_up(form: SignUp):
         elif subscriber.mailed_at and now() - subscriber.mailed_at < RESEND_AFTER:
             return {"status": "check your inbox"}
 
-        subject, lines = _confirmation(subscriber)
+        if subscriber.confirmed_at:
+            message = emails.already_confirmed(subscriber.course)
+        else:
+            message = emails.confirmation(subscriber.course, _link("confirm", subscriber))
         try:
-            _send(subscriber, subject, lines)
+            _send(subscriber, message)
         except Exception as error:  # nothing is saved, so trying again works
             log.exception("Could not send a confirmation email")
             raise HTTPException(502, "Could not send the email") from error
@@ -134,7 +128,8 @@ def confirm(form: Token):
         session.commit()
         if first_time:
             try:
-                _send(subscriber, *_welcome(subscriber))
+                course = subscriber.course
+                _send(subscriber, emails.welcome(course, find_matches(course)))
             except Exception:  # they are subscribed and the page shows the same list
                 log.exception("Could not send a welcome email")
         return {"course": subscriber.course}
@@ -156,62 +151,8 @@ def _link(page, subscriber):
     return f"{settings.website_url.rstrip('/')}/{page}?token={quote(subscriber.token)}"
 
 
-def _send(subscriber, subject, lines):
-    unsubscribe_link = _link("unsubscribe", subscriber)
-    footer = ["", "--", f"Stop these emails and delete your details: {unsubscribe_link}"]
-    return mailer.send(
-        subject,
-        "\n".join([*lines, *footer]),
-        to=subscriber.email,
-        headers={"List-Unsubscribe": f"<{unsubscribe_link}>"},
-    )
-
-
-def _confirmation(subscriber):
-    course = subscriber.course
-    if subscriber.confirmed_at:
-        return f"You already get {course} calls from Japply", [
-            f"This address is already signed up for {course} MSc calls in Italy.",
-            "There is nothing else to do. We'll email you when a call changes.",
-        ]
-    return "Confirm your email for Japply", [
-        f"Confirm that you want an email when Italian universities open {course} MSc calls:",
-        "",
-        _link("confirm", subscriber),
-        "",
-        "If you didn't ask for this, ignore this email and we'll delete your address in a week.",
-    ]
-
-
-def _course_lines(title, found):
-    if not found:
-        return []
-    lines = [title, ""]
-    for match in found[:MAX_COURSES]:
-        when = WHEN[match.status]
-        if match.status == "open" and match.closes:
-            when = f"open until {match.closes:%d %B %Y}"
-        elif match.status == "upcoming":
-            when = f"opens {match.opens:%d %B %Y}"
-        details = "; ".join(filter(None, [TAUGHT_IN.get(match.language), when]))
-        lines += [f"{match.course}, {match.school} ({details})", match.url]
-        lines += [] if match.watched else ["We don't check this university yet, so look yourself."]
-        lines.append("")
-    if len(found) > MAX_COURSES:
-        lines += [f"...and {len(found) - MAX_COURSES} more.", ""]
-    return lines
-
-
-def _welcome(subscriber):
-    course = subscriber.course
-    found = find_matches(course)
-    lines = [f"You're in. We'll email you when {course} MSc calls in Italy open or change.", ""]
-    if not found.exact:
-        lines += [f"We don't have an MSc in {course} on our list yet.", ""]
-    lines += _course_lines(f"{course} courses:", found.exact)
-    lines += _course_lines("Related courses you may like:", found.related)
-    lines.append("Always confirm dates on the official page before you apply.")
-    return f"You're signed up for {course} calls", lines
+def _send(subscriber, message):
+    return mailer.send(message, to=subscriber.email, unsubscribe=_link("unsubscribe", subscriber))
 
 
 def forget_unconfirmed(session):
@@ -224,7 +165,7 @@ def forget_unconfirmed(session):
     session.commit()
 
 
-def send_alerts(session, compose):
+def send_alerts(session):
     """Email each confirmed address the changes it has not had yet. Return how many were sent.
 
     A failed email leaves that person's changes pending until the next check.
@@ -253,9 +194,8 @@ def send_alerts(session, compose):
                 if hits and change.id > row.last_change_id:
                     wanted.setdefault(change, set()).update(hits)
         if wanted:
-            subject, body = compose(wanted)
             try:
-                _send(rows[0], subject, [body])
+                _send(rows[0], emails.page_changes(wanted))
             except Exception:
                 log.exception("Could not email a subscriber")
                 continue

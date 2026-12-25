@@ -8,7 +8,8 @@ from fastapi.testclient import TestClient
 from japply import mailer, subscribers
 from japply.config import settings
 from japply.courses import call_status
-from japply.db import Session, Subscriber, now
+from japply.db import Change, Page, Session, Subscriber, now
+from japply.emails import page_changes
 from japply.main import app
 
 client = TestClient(app)
@@ -84,7 +85,7 @@ def subscribed(emails):
 
 
 def alerts(emails, address="ada@example.com"):
-    return [e for e in emails() if f"To: {address}\nSubject: Japply: admission" in e]
+    return [e for e in emails() if f"To: {address}\nSubject: Admission page changed" in e]
 
 
 def test_matches_put_open_calls_first_and_keep_related_apart():
@@ -231,3 +232,36 @@ def test_unconfirmed_addresses_are_forgotten_after_a_week(check, emails):
     check("Closed")
     with Session() as session:
         assert session.query(Subscriber).count() == 0
+
+
+def test_sent_email_has_both_versions_and_its_picture(monkeypatch):
+    sent = []
+
+    class Server:
+        def __init__(self, *args, **kwargs): ...
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args): ...
+        def starttls(self): ...
+        def login(self, *args): ...
+        def send_message(self, message):
+            sent.append(message)
+
+    monkeypatch.setattr(mailer.smtplib, "SMTP", Server)
+    monkeypatch.setattr(settings, "smtp_user", "sender@example.com")
+    monkeypatch.setattr(settings, "smtp_password", "secret")
+    assert sign_up() == 202
+    [message] = sent
+    assert message["From"] == "Japply <sender@example.com>"
+    html = message.get_body(("html",)).get_content()
+    assert token(html) == token(message.get_body(("plain",)).get_content())
+    [picture] = [part for part in message.walk() if part.get_content_type() == "image/png"]
+    assert picture["Content-ID"] == "<picture>" and "cid:picture" in html
+
+
+def test_page_text_cannot_add_markup_to_an_alert():
+    page = Page(school="<b>A</b>", url='https://example.edu/?a=1&b="', covers=["Physics"])
+    change = Change(page=page, added=["<script>x</script>"], removed=[])
+    html = page_changes({change: page.covers}).as_html()
+    assert "<script" not in html and "<b>" not in html and '&b="' not in html
