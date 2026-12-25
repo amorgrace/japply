@@ -3009,58 +3009,9 @@
       "name": "University of Messina",
       "country": "IT",
       "domain": "unime.it",
-      "pages": [
-        {
-          "url": "https://international.unime.it/study-us/application-and-admission",
-          "page_type": "admissions",
-          "covers": [
-            "Animal Science",
-            "Archaeology",
-            "Biology",
-            "Biomedical Engineering",
-            "Chemistry",
-            "Civil Engineering",
-            "Classics",
-            "Cognitive Science",
-            "Communication and Media",
-            "Computer Engineering",
-            "Data Science",
-            "Economics",
-            "Education",
-            "Electronic Engineering",
-            "Film and Performing Arts",
-            "Geophysics",
-            "Health Technical Sciences",
-            "History",
-            "Human Nutrition",
-            "International Relations",
-            "Journalism and Publishing",
-            "Law",
-            "Literature and Philology",
-            "Management",
-            "Management Engineering",
-            "Mathematics",
-            "Mechanical Engineering",
-            "Medical Biotechnology",
-            "Modern Languages",
-            "Navigation and Marine Sciences",
-            "Nursing and Midwifery",
-            "Philosophy",
-            "Physics",
-            "Psychology",
-            "Public Administration",
-            "Rehabilitation Sciences",
-            "Social Work",
-            "Sociology",
-            "Sports Science",
-            "Tourism"
-          ],
-          "language": "en",
-          "intake_shown": "unclear",
-          "windows_for_non_eu_abroad": [],
-          "documents": [],
-          "note": "Official page found by search. Its dates have not been read yet."
-        }
+      "pages": [],
+      "blocked_pages": [
+        "https://international.unime.it/study-us/application-and-admission"
       ]
     },
     {
@@ -3117,7 +3068,7 @@
       "domain": "unimore.it",
       "pages": [
         {
-          "url": "https://international.unimore.it/application.html",
+          "url": "https://bandi.unimore.it/StuLau-Ann.html",
           "page_type": "admissions",
           "covers": [
             "Advertising and Public Communication",
@@ -3157,7 +3108,7 @@
             "Robotics and Automation Engineering",
             "Sports Science"
           ],
-          "language": "en",
+          "language": "it",
           "intake_shown": "unclear",
           "windows_for_non_eu_abroad": [],
           "documents": [],
@@ -3291,26 +3242,9 @@
       "name": "University of Naples L'Orientale",
       "country": "IT",
       "domain": "unior.it",
-      "pages": [
-        {
-          "url": "https://www.unior.it/en/study-lorientale/teaching-and-learning/immatricolarsi-e-iscriversi/foreign-students",
-          "page_type": "admissions",
-          "covers": [
-            "Archaeology",
-            "Asian and African Studies",
-            "Digital Humanities",
-            "International Relations",
-            "Languages for International Communication",
-            "Literature and Philology",
-            "Modern Languages",
-            "Translation and Interpreting"
-          ],
-          "language": "en",
-          "intake_shown": "unclear",
-          "windows_for_non_eu_abroad": [],
-          "documents": [],
-          "note": "Official page found by search. Its dates have not been read yet."
-        }
+      "pages": [],
+      "blocked_pages": [
+        "https://www.unior.it/en/study-lorientale/teaching-and-learning/immatricolarsi-e-iscriversi/foreign-students"
       ]
     },
     {
@@ -3732,7 +3666,7 @@
       "domain": "uniss.it",
       "pages": [
         {
-          "url": "https://www.uniss.it/en/teaching/student-services/guide-studenti/enrollment-non-eu-students",
+          "url": "https://en.uniss.it/study/some-good-reasons-study-sassari/enrolment-procedures-international-students",
           "page_type": "admissions",
           "covers": [
             "Agricultural Science",
@@ -3799,7 +3733,7 @@
       "domain": "units.it",
       "pages": [
         {
-          "url": "https://apply.units.it/",
+          "url": "https://portale.units.it/en/international/destination-units/degree-seekers/pre-enrollment-visa-applicants",
           "page_type": "admissions",
           "covers": [
             "Actuarial and Financial Sciences",

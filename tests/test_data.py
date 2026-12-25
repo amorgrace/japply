@@ -69,7 +69,9 @@ def test_school_names_match_and_alerts_cover_every_course():
     covers = {s["name"]: {c for p in s["pages"] for c in p["covers"]} for s in CALL_PAGES}
     assert set().union(*covers.values()) <= NAMES
     unwatched = {c["school"] for c in COURSES if c["subject"] not in covers.get(c["school"], ())}
-    assert unwatched == {"Neuromed Mediterranean University"}
+    schools = read("italy_schools.json")["schools"]
+    blocked = {school["name"] for school in schools if school.get("blocked")}
+    assert unwatched == {"Neuromed Mediterranean University"} | blocked
 
 
 def test_no_page_is_watched_twice():
@@ -110,6 +112,18 @@ def test_building_keeps_known_dates_and_merges_campuses():
     assert [(p["url"], p["covers"]) for p in pages["schools"][0]["pages"]] == [
         ("https://test.it/apply", ["Physics"])
     ]
+
+
+def test_changing_or_blocking_a_page_drops_the_old_one():
+    courses = [{"school": "Test University", "subject": "Physics", "other_subject": None}]
+    pages = {"schools": []}
+    update_call_pages(pages, [SCHOOL], courses)
+    moved = {**SCHOOL, "admissions_page": "https://test.it/new"}
+    update_call_pages(pages, [moved], courses)
+    assert [p["url"] for p in pages["schools"][0]["pages"]] == ["https://test.it/new"]
+    update_call_pages(pages, [{**moved, "blocked": True}], courses)
+    assert pages["schools"][0]["pages"] == []
+    assert pages["schools"][0]["blocked_pages"] == ["https://test.it/new"]
 
 
 def test_new_degree_class_stops_the_build():
