@@ -1,0 +1,426 @@
+{
+  "checked_on": "2026-12-25",
+  "audience": "Non-EU applicants living abroad, master's degrees",
+  "field_notes": {
+    "intake_shown": "Academic year on the page when read. 'mixed' = page shows two years; 'unclear' = no reliable year shown.",
+    "windows_for_non_eu_abroad": "Dates are ISO, Italian time. null = not stated. Empty list = no 2027/28 dates published on the page.",
+    "documents": "PDF calls linked from the page. Watch the page, since PDF addresses change each year."
+  },
+  "schools": [
+    {
+      "name": "University of Padova",
+      "country": "IT",
+      "domain": "unipd.it",
+      "pages": [
+        {
+          "url": "https://apply.unipd.it/courses/course/15-physics",
+          "page_type": "course",
+          "covers": [
+            "Physics"
+          ],
+          "language": "en",
+          "intake_shown": "2027/28",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "Call one",
+              "opens": "2026-09-15",
+              "closes": "2026-11-15"
+            },
+            {
+              "label": "Call two",
+              "opens": "2026-12-01",
+              "closes": "2027-03-01"
+            }
+          ],
+          "documents": [],
+          "note": "Taught in English. Headline deadline changes with the citizenship selected on the page. Copy read was from October 2026. Country GPA rules: https://www.unipd.it/en/entry-title-requirements (not opened)."
+        },
+        {
+          "url": "https://apply.unipd.it/courses/course/222-applied-economics",
+          "page_type": "course",
+          "covers": [
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "2027/28",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "Call one",
+              "opens": "2026-09-15",
+              "closes": "2026-11-15"
+            },
+            {
+              "label": "Call two",
+              "opens": "2026-12-01",
+              "closes": "2027-03-01"
+            }
+          ],
+          "documents": [],
+          "note": "Taught in English. Copy read was from October 2026; the portal's programme list also shows 1 March 2027."
+        },
+        {
+          "url": "https://www.unipd.it/en/study-english-how-apply",
+          "page_type": "calendar",
+          "covers": [
+            "Physics",
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "unclear",
+          "windows_for_non_eu_abroad": [],
+          "documents": [],
+          "note": "All-programme calendar. Limited-place programmes have a separate window, 7 January to 7 March 2027."
+        }
+      ]
+    },
+    {
+      "name": "University of Pavia",
+      "country": "IT",
+      "domain": "unipv.it",
+      "pages": [
+        {
+          "url": "https://en.unipv.it/en/education/bachelors-and-masters-degree-programs/how-apply/how-apply-masters-degree-programs",
+          "page_type": "calendar",
+          "covers": [
+            "Physics",
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "2027/28",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "Call 1",
+              "opens": "2026-11-12",
+              "closes": "2026-11-18"
+            },
+            {
+              "label": "Call 2",
+              "opens": "2027-01-12",
+              "closes": "2027-01-20"
+            }
+          ],
+          "documents": [],
+          "note": "Pavia's pages disagree on call 3 (12 to 22 March 2027) and call 4 (6 to 12 June 2027): this page allows applicants abroad if places remain, the news page does not. Physical Sciences is taught in English and Italian; Finance is in English. Both have open access."
+        },
+        {
+          "url": "https://apply.unipv.eu/en_GB/news/new/93-application-calendar-202728",
+          "page_type": "news",
+          "covers": [
+            "Physics",
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "2027/28",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "Call 1",
+              "opens": "2026-11-12",
+              "closes": "2026-11-18"
+            },
+            {
+              "label": "Call 2",
+              "opens": "2027-01-12",
+              "closes": "2027-01-20"
+            }
+          ],
+          "documents": [],
+          "note": "One-year page: a new page is expected for the next intake."
+        }
+      ]
+    },
+    {
+      "name": "University of Udine",
+      "country": "IT",
+      "domain": "uniud.it",
+      "pages": [
+        {
+          "url": "https://www.uniud.it/en/uniud-international/International_Students/ammissione-non-ue/prima-arrivo-ue/iscrizioni-con-titolo-di-studio-estero",
+          "page_type": "calendar",
+          "covers": [
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "2027/28",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "Assessment period 1",
+              "opens": "2026-12-01",
+              "closes": "2027-01-15"
+            },
+            {
+              "label": "Assessment period 2",
+              "opens": "2027-01-16",
+              "closes": "2027-05-06"
+            }
+          ],
+          "documents": [
+            "https://www.uniud.it/en/uniud-international/International_Students/ammissione-non-ue/prima-arrivo-ue/documentazione/additional-notice-prospective-non-eu-students-2027_2028_eng.pdf"
+          ],
+          "note": "The two periods come from the PDF; the page shows only the full range. Economics is in English, accepts a Physics degree and sets no minimum GPA."
+        }
+      ]
+    },
+    {
+      "name": "University of Trento",
+      "country": "IT",
+      "domain": "unitn.it",
+      "pages": [
+        {
+          "url": "https://corsi.unitn.it/en/physics-master/enrollment/admission-non-europeans",
+          "page_type": "course",
+          "covers": [
+            "Physics"
+          ],
+          "language": "en",
+          "intake_shown": "2027/28",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "Call",
+              "opens": "2027-01-14",
+              "closes": "2027-03-04"
+            }
+          ],
+          "documents": [
+            "https://corsi.unitn.it/sites/cds/files/2026-12/admission-call-master-phys-27-28_2.pdf"
+          ],
+          "note": "Taught in English. 10 places for non-Europeans abroad. Closes 12:00 CET."
+        },
+        {
+          "url": "https://corsi.unitn.it/en/behavioural-and-applied-economics/enrollment/admission-non-europeans",
+          "page_type": "course",
+          "covers": [
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "mixed",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "First call",
+              "opens": null,
+              "closes": "2027-03-04"
+            }
+          ],
+          "documents": [
+            "https://corsi.unitn.it/sites/cds/files/2026-12/admission-call-master-data-econ-decisions-27-28_0.pdf"
+          ],
+          "note": "The 2027/28 call is for 'Data and Economic Decisions', in English, still being accredited. 15 places for non-Europeans abroad. Closes 12:00 CET. Page heading still says 2026/27."
+        }
+      ]
+    },
+    {
+      "name": "University of Bologna",
+      "country": "IT",
+      "domain": "unibo.it",
+      "pages": [
+        {
+          "url": "https://corsi.unibo.it/2cycle/Physics/how-to-enrol",
+          "page_type": "course",
+          "covers": [
+            "Physics"
+          ],
+          "language": "en",
+          "intake_shown": "2026/27",
+          "windows_for_non_eu_abroad": [],
+          "documents": [],
+          "note": "Still shows the expired 2026/27 call (non-EU window was 4 February to 31 March 2026). Taught in English and Italian. Good live test for the tool."
+        },
+        {
+          "url": "https://corsi.unibo.it/2cycle/lmec/how-to-enrol",
+          "page_type": "course",
+          "covers": [
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "mixed",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "Intake 1",
+              "opens": "2027-02-01",
+              "closes": "2027-03-01"
+            },
+            {
+              "label": "Intake 2",
+              "opens": "2027-03-17",
+              "closes": "2027-04-23"
+            }
+          ],
+          "documents": [
+            "https://corsi.unibo.it/s/3394/p/en/enrolling-lmec/call-lmec-2026-27-englishversion.pdf/@@download/file/Call%20for%20Applications%20LMEC%2027_28.pdf"
+          ],
+          "note": "Dates are only in the PDF. Both close at 13:00."
+        }
+      ]
+    },
+    {
+      "name": "University of Turin",
+      "country": "IT",
+      "domain": "unito.it",
+      "pages": [
+        {
+          "url": "https://apply.unito.it/en_GB/news/new/26-can-i-apply",
+          "page_type": "calendar",
+          "covers": [
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "2027/28",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "First call",
+              "opens": "2026-11-25",
+              "closes": "2027-01-29"
+            }
+          ],
+          "documents": [],
+          "note": "Covers all two-year master's. Economics is in English; its own course page was last seen in October 2026 still on 2026/27. Physics of Complex Systems is in Italian."
+        },
+        {
+          "url": "https://en.unito.it/studying-unito/international-degree-seeking-students/application-international-students",
+          "page_type": "calendar",
+          "covers": [
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "2027/28",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "First call",
+              "opens": "2026-11-25",
+              "closes": "2027-01-29"
+            }
+          ],
+          "documents": [],
+          "note": "Same dates, plus Universitaly pre-enrolment by 15 July 2027."
+        }
+      ]
+    },
+    {
+      "name": "University of Pisa",
+      "country": "IT",
+      "domain": "unipi.it",
+      "pages": [
+        {
+          "url": "https://applymscenglish.unipi.it/en/studenti/cdlattivi/1",
+          "page_type": "listing",
+          "covers": [
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "2027/28",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "Economics",
+              "opens": "2026-11-09",
+              "closes": "2027-04-30"
+            }
+          ],
+          "documents": [],
+          "note": "One table with dates for every English-taught master's. Physics is taught in Italian and is not in it."
+        },
+        {
+          "url": "https://mse.ec.unipi.it/admission/deadlines-applications/",
+          "page_type": "course",
+          "covers": [
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "2027/28",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "Foreign degree",
+              "opens": "2026-11-09",
+              "closes": "2027-04-30"
+            }
+          ],
+          "documents": [],
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "University of Siena",
+      "country": "IT",
+      "domain": "unisi.it",
+      "pages": [
+        {
+          "url": "https://admission.unisi.it/?p=3003",
+          "page_type": "calendar",
+          "covers": [
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "unclear",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "Winter intake",
+              "opens": null,
+              "closes": "2027-05-05"
+            }
+          ],
+          "documents": [],
+          "note": "Visa applicants cannot use the summer intake. No opening date or academic year shown for master's. Economics (English) was last seen in October 2026 still closed on 2026/27, so confirm it has opened: https://apply.unisi.it/courses/course/38-m-economics"
+        }
+      ]
+    },
+    {
+      "name": "Sapienza University of Rome",
+      "country": "IT",
+      "domain": "uniroma1.it",
+      "pages": [
+        {
+          "url": "https://www.uniroma1.it/en/en/admissions",
+          "page_type": "calendar",
+          "covers": [
+            "Physics",
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "2027/28",
+          "windows_for_non_eu_abroad": [
+            {
+              "label": "Pre-selection",
+              "opens": "2026-12-15",
+              "closes": "2027-04-30"
+            }
+          ],
+          "documents": [
+            "https://www.uniroma1.it/sites/default/files/field_file_allegati/admission_requirements_movein_2027-2028_0.pdf"
+          ],
+          "note": "Physics and Economics are both listed in English. Economics asks for a GPA of 85/100 and a degree in economics, business or finance. Physics requirements were not readable."
+        }
+      ]
+    },
+    {
+      "name": "University of Milan",
+      "country": "IT",
+      "domain": "unimi.it",
+      "pages": [
+        {
+          "url": "https://www.unimi.it/en/study/bachelor-and-master-study/degree-programme-enrolment/enrolment-masters-programme/open-admission-master-programmes",
+          "page_type": "calendar",
+          "covers": [
+            "Physics",
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "2026/27",
+          "windows_for_non_eu_abroad": [],
+          "documents": [],
+          "note": "Still on 2026/27 (visa applicants had 22 January to 30 April 2026). Physics is taught in Italian. Good live test for the tool."
+        },
+        {
+          "url": "https://eps.cdl.unimi.it/en/enrolment",
+          "page_type": "course",
+          "covers": [
+            "Economics"
+          ],
+          "language": "en",
+          "intake_shown": "2026/27",
+          "windows_for_non_eu_abroad": [],
+          "documents": [],
+          "note": "Economics and Political Science, in English. Still on 2026/27."
+        }
+      ]
+    }
+  ]
+}
