@@ -77,10 +77,19 @@ OTHER = _words(
     r"lectures?\b", r"lessons?\b", r"lezion", r"classes\b", r"semest", r"academic year (?:starts|begins)",
     r"documents?\b", r"documentazion", r"upload", r"regist(?:er|ration)",
     r"transfer", r"trasferiment", r"housing", r"accommodation", r"alloggi", r"open days?\b",
-    r"webinar", r"events?\b", r"accept", r"confirm", r"withdraw", r"rinunc", r"updat", r"publish",
+    r"webinar", r"events?\b", r"accept(?:ance|ing)?\b", r"accepted (?:candidate|applicant|student)", r"confirm", r"withdraw", r"rinunc", r"updat", r"publish",
     r"pubblica", r"aggiorna", r"posted\b", r"issued\b", r"expected\b", r"around\b", r"approximat",
     r"indicativ", r"previst", r"tentative", r"provisional", r"extended from\b", r"postponed\b",
     r"previous", r"not\b", r"non (?=prima|oltre)", r"was\b", r"were\b", r"last year",
+)  # fmt: skip
+# "Holding a bachelor's degree" is what an applicant needs, not what the call is for.
+NEEDS = re.compile(
+    r"\b(?:hold\w*|with|ha(?:ve|s|ving)|obtained|possess\w*)\s+(?:an?\s+|their\s+)?(?:[\w-]+\s+){0,2}"
+    r"bachelor\S*(?:\s+degrees?)?",
+    re.I,
+)
+MASTERS = _words(
+    r"master['’]?s?\b", r"msc\b", r"second[- ]cycle", r"postgraduate", r"laure[ae] magistral",
 )  # fmt: skip
 OTHER_AFTER = re.compile(r"^[\s,(]*(?:(?:for|to|per)\b|:)(?P<what>.{0,60})", re.I)
 AUDIENCE = _words(
@@ -93,7 +102,10 @@ LIMITED = re.compile(
     r"candidates?|applicants?|cittadini|studenti|candidati)\b",
     re.I,
 )
-INTAKE = re.compile(r"\b(20\d\d)\s*[/–-]\s*(?:20)?\d\d\b(?!-)")
+EU = re.compile(r"\b(?:EU|UE)\b|\beurope", re.I)
+NOT_EU = re.compile(r"\b(?:non|extra|not)\b[- ]?(?:the )?(?:EU|UE|europe)|\b(?:nonEU|extraUE)", re.I)
+URL = re.compile(r"https?://\S+")
+INTAKE = re.compile(r"\b(20\d\d)\s*[/–-]\s*(?:20)?(\d\d)\b(?!-)")
 SAYS_OPEN = re.compile(
     r"\b(?:applications?|calls?(?!\s+cent)|admissions?)\b[^.;:]{0,150}?\b(?:is|are|now)\s+(?:now\s+)?open\b"
     r"(?!\s*(?:days?|only|exclusively|to)\b)|^application open\b"
@@ -105,16 +117,22 @@ UNSURE_OPEN = _words(
     r"not\b", r"non\b", r"no longer\b", r"soon\b", r"will\b", r"when\b", r"once\b", r"if\b",
     r"until\b", r"whether\b", r"quando\b", r"se\b",
 )  # fmt: skip
+COLUMN_OPENS = re.compile(r"\b(?:opening|opens?|start|apertura)\b", re.I)
+COLUMN_CLOSES = re.compile(r"\b(?:deadline|closing|closes|scadenza|chiusura)\b", re.I)
 NAMES_A_COURSE = _words(r"(?:master(?:'s)?|msc|degree|laurea magistrale) (?:degree )?in\b")
 SENTENCE_END = re.compile(r"(?<=[.;!?])\s+(?=[A-ZÀ-Ý])")
 FILLER = re.compile(
-    r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:at|h|hours|ore|cet|cest|am|pm)\b"
+    r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b\d{1,2}\s*(?:am|pm)\b"
+    r"|\b(?:at|on|the|h|hours|ore|cet|cest|am|pm)\b"
     r"|\b\d{1,2}[:.]\d{2}\b|[\W_]",
     re.I,
 )
 CONTEXT = 3  # lines above a date that can say what it is for
 NEWS = re.compile(r"[!?]|\bsoon\b|\bnow open\b", re.I)  # a title, with the day it was posted
 MAX_LABEL = 60  # characters
+CARRIES_ON = re.compile(r"\b(?:is|by|until|on|to|from|è|il|entro|al|dal)\W*$", re.I)
+MAX_WRAPPED = 4  # lines of one sentence, because PDFs break sentences across lines
+MAX_SENTENCE = 500  # characters
 BARE = re.compile(r"\W*(?:until|till|by|from|before|entro|dal|dall'|fino al|al)\W*", re.I)
 OLD = timedelta(days=180)  # an opening date with no deadline is from an earlier year by then
 
@@ -127,6 +145,7 @@ class Call:
     quote: str
     course: Optional[str] = None  # only when the page names one we know
     says_open: bool = False
+    applicants: str = ""  # who the deadline is for, when a table says it
     depends: bool = False  # the date may be for some applicants only
     limited: bool = False  # the page says it is only for some applicants
     intake: Optional[int] = None  # the year the studies start, when the page says it
@@ -142,6 +161,8 @@ class Call:
     def summary(self, today):
         """Such as "is open, closes 31 March 2027"."""
         closes = f"closes {_show(self.closes)}" if self.closes else ""
+        if closes and self.applicants:
+            closes += f" for {self.applicants}"
         if self.opens and self.opens > today:
             start = f"opens {_show(self.opens)}"
         elif self.says_open or (self.opens and self.closes):
@@ -161,17 +182,21 @@ def _show(day):
     return f"{day.day} {day:%B %Y}"
 
 
-def _parse(text):
+def _month(text, default=None):
+    return next((MONTHS[w] for w in re.findall(r"[a-z]+", text.lower()) if w in MONTHS), default)
+
+
+def _parse(text, day_first):
     """Return a date, or None if it doesn't exist or could be read two ways."""
     numbers = [int(number) for number in re.findall(r"\d+", text)]
-    month = next((MONTHS[w] for w in re.findall(r"[a-z]+", text.lower()) if w in MONTHS), None)
+    month = _month(text)
     if month:
         day, year = numbers
     elif re.match(r"\d{4}-", text):
         year, month, day = numbers
     else:
         day, month, year = numbers
-        if month <= 12 and day <= 12 and day != month:
+        if not day_first and month <= 12 and day <= 12 and day != month:
             return None  # 03/04/2027 could be March or April
     try:
         return date(year, month, day)
@@ -179,16 +204,25 @@ def _parse(text):
         return None
 
 
-def _parse_start(text, end):
+def _parse_start(text, end, day_first):
     """The first date of a range such as "12 to 20 January 2027"."""
     if re.search(r"\d{4}", text):
-        return _parse(text)
+        return _parse(text, day_first)
     day = int(re.match(r"\d+", text).group())
-    month = next((MONTHS[w] for w in re.findall(r"[a-z]+", text.lower()) if w in MONTHS), end.month)
+    month = _month(text, end.month)
     try:
         return date(end.year - (month > end.month), month, day)
     except ValueError:
         return None
+
+
+def _writes_day_first(text):
+    """Whether dates such as 15/01/2027 on the page show that its days come before its months."""
+    pairs = [
+        (int(first), int(second))
+        for first, second in re.findall(r"(?<![\d/.])(\d{1,2})[/.](\d{1,2})[/.]\d{4}\b", text)
+    ]
+    return any(first > 12 for first, _ in pairs) and all(second <= 12 for _, second in pairs)
 
 
 def _kind(before):
@@ -202,33 +236,73 @@ def _kind(before):
     return max(last, key=last.get)
 
 
-def _read_sentence(sentence, above):
+def _read_row(sentence, header, day_first):
+    """Return (opens, closes, applicants) for a table row whose column titles say what is what."""
+    columns = sorted(
+        [(match.start(), "opens") for match in COLUMN_OPENS.finditer(header)]
+        + [(match.start(), "closes") for match in COLUMN_CLOSES.finditer(header)]
+    )
+    dates = [_parse(match["end"], day_first) for match in DATES.finditer(sentence)]
+    kinds = [kind for _, kind in columns]
+    if len(dates) != len(columns) or None in dates or kinds[0] != "opens" or kinds.count("opens") > 1:
+        return None
+    deadlines = [
+        (day, header[start:end])
+        for day, (start, _), end in zip(
+            dates, columns, [start for start, _ in columns[1:]] + [len(header)]
+        )
+    ][1:]
+    if len(deadlines) == 1:
+        [(closes, _)], applicants = deadlines, ""
+    else:
+        for_abroad = [day for day, title in deadlines if NOT_EU.search(title)]
+        if len(for_abroad) != 1:
+            return None
+        closes, applicants = for_abroad[0], "non-EU students"
+    return (dates[0], closes, applicants) if dates[0] < closes else None
+
+
+def _is_row(sentence):
+    dates = list(DATES.finditer(sentence))
+    return (
+        len(dates) > 1
+        and not any(match["start"] for match in dates)
+        and bool(re.fullmatch(r"[\s\d:]*", sentence[dates[0].end() : dates[1].start()]))
+    )
+
+
+def _read_sentence(sentence, above, day_first):
     """Return ([(opens, closes)], unclear) for the dates in one sentence."""
     found, unclear, end_of_last = [], False, 0
     dates = list(DATES.finditer(sentence))
-    about_applying = APPLYING.search(sentence) or any(APPLYING.search(line) for line in above)
-    if len(dates) > 1 and re.fullmatch(
-        r"[\s\d:]*", sentence[dates[0].end() : dates[1].start()]
-    ):
-        return [], True  # a table row, where only the column titles say what each date is
+    sentence_applies = APPLYING.search(sentence)
+    about_applying = (
+        sentence_applies
+        or any(APPLYING.search(line) for line in above)
+        or (re.search(r"deadline", sentence, re.I) and any(NAMES_A_COURSE.search(x) for x in above))
+    )
+    if _is_row(sentence):
+        return [], True  # only the column titles say what each date is
     if BARE.fullmatch(DATES.sub("", sentence)):
         return [], True  # such as "until 15 June 2027", with nothing on what ends then
     if NO_YEAR.search(DATES.sub(" ", sentence)):
         return [], bool(about_applying and not OTHER.search(sentence))
     for index, match in enumerate(dates):
-        before = sentence[end_of_last : match.start()]
+        before = NEEDS.sub("", sentence[end_of_last : match.start()])
         next_start = dates[index + 1].start() if index + 1 < len(dates) else len(sentence)
         after = OTHER_AFTER.match(sentence[match.end() : next_start])
         end_of_last = match.end()
         if OTHER.search(before) or (after and OTHER.search(after["what"])):
             continue
-        end = _parse(match["end"])
-        start = match["start"] and end and _parse_start(match["start"], end)
+        end = _parse(match["end"], day_first)
+        start = match["start"] and end and _parse_start(match["start"], end, day_first)
         kind = _kind(before)
         if not about_applying and not kind:
             continue
-        heading = OTHER_HEADING if APPLYING.search(sentence) else OTHER
-        if not about_applying or not end or any(heading.search(line) for line in above):
+        heading = OTHER_HEADING if sentence_applies else OTHER
+        fits_heading = sentence_applies and MASTERS.search(sentence)
+        misfit = not fits_heading and any(heading.search(line) for line in above)
+        if not about_applying or not end or misfit:
             unclear = True
         elif match["start"]:
             if start and start < end:
@@ -286,6 +360,37 @@ def _name_pattern(name):
     return re.compile(before + re.escape(name) + after, re.I)
 
 
+def _units(lines):
+    """Join the lines of a wrapped sentence. Return [(line numbers, text)]."""
+    units = []
+    for index, line in enumerate(lines):
+        alone = line.startswith("http") or BARE.fullmatch(DATES.sub("", line))
+        if units and re.match(r"[a-zà-ÿ]", line) and not alone:
+            numbers, text = units[-1]
+            fits = len(numbers) < MAX_WRAPPED and len(text) + len(line) < MAX_SENTENCE
+            if fits and not re.search(r"[.;:!?]$", text) and not URL.search(text):
+                units[-1] = ((*numbers, index), f"{text} {line}")
+                continue
+        units.append(((index,), line))
+    return units
+
+
+def _is_label(text):
+    """Whether a line can say what the date alone on the next line is for."""
+    if DATES.search(text) or NEWS.search(text):
+        return False
+    return len(text) <= MAX_LABEL or bool(CARRIES_ON.search(text))
+
+
+def _is_limited(text):
+    return bool(LIMITED.search(text) or (EU.search(text) and not NOT_EU.search(text)))
+
+
+def _intake(text):
+    years = INTAKE.findall(URL.sub(" ", DATES.sub(" ", text)))
+    return max((int(y) for y, following in years if int(y) % 100 + 1 == int(following)), default=None)
+
+
 def _find_course(line, above, names):
     """The course named closest to the date. None if there is none, or more than one."""
     for candidate in [line, *above]:
@@ -303,20 +408,24 @@ def _find_course(line, above, names):
 @lru_cache(maxsize=128)  # every subscriber's email reads the same pages
 def read_calls(text, course_names=()):
     """Find every opening date and deadline for applications in the text of a page."""
-    lines = text.splitlines()
     names = [(name, _name_pattern(name)) for name in dict.fromkeys(course_names)]
     depends_everywhere = bool(re.search(r"\b(?:citizenship|nationality|cittadinanza)\b", text, re.I))
-    calls, complete = [], True
+    day_first = _writes_day_first(text)
+    units = _units(text.splitlines())
+    calls, complete, header = [], True, ""
 
-    for index, line in enumerate(lines):
-        used, first = (index,), index
+    for index, (used, line) in enumerate(units):
+        first = index
+        if not DATES.search(line) and COLUMN_OPENS.search(line) and COLUMN_CLOSES.search(line):
+            header = line
         if _only_date(line):
-            label = lines[index - 1] if index else ""
-            if not label or len(label) > MAX_LABEL or DATES.search(label) or NEWS.search(label):
+            numbers, label = units[index - 1] if index else ((), "")
+            if not label or not _is_label(label):
                 complete = complete and not label
                 continue
-            line, used, first = f"{label.rstrip(' :')}: {line}", (index - 1, index), index - 1
-        above = lines[max(0, first - CONTEXT) : first][::-1]
+            joint = " " if CARRIES_ON.search(label) else ": "
+            line, used, first = f"{label.rstrip(' :')}{joint}{line}", (*numbers, *used), index - 1
+        above = [text for _, text in units[max(0, first - CONTEXT) : first][::-1]]
         near = [line, *above]
         for sentence in SENTENCE_END.split(line):
             says_open = bool(
@@ -324,7 +433,9 @@ def read_calls(text, course_names=()):
                 and not UNSURE_OPEN.search(sentence)
                 and not re.search(r"bachelor|undergraduate|ph\.?d|scholarship", sentence, re.I)
             )
-            found, unclear = _read_sentence(sentence, above)
+            row = header and _is_row(sentence) and _read_row(sentence, header, day_first)
+            applicants = row[2] if row else ""
+            found, unclear = ([row[:2]], False) if row else _read_sentence(sentence, above, day_first)
             complete = complete and not unclear
             if says_open and not found and (not unclear or TABLE_OPEN.match(sentence)):
                 found = [(None, None)]
@@ -336,9 +447,10 @@ def read_calls(text, course_names=()):
                     quote=sentence,
                     course=_find_course(line, above, names),
                     says_open=says_open,
+                    applicants=applicants,
                     depends=depends_everywhere or any(AUDIENCE.search(part) for part in near),
-                    limited=bool(LIMITED.search(line)),
-                    intake=max(map(int, INTAKE.findall(DATES.sub(" ", line))), default=None),
+                    limited=_is_limited(URL.sub(" ", line)),
+                    intake=_intake(line),
                     certain=bool(APPLYING.search(sentence)),
                 )
                 for opens, closes in found

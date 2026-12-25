@@ -27,6 +27,7 @@ MAX_CALLS = 8  # per page
 MAX_SUBJECTS = 3  # named per page, because some pages cover every subject
 CHECK_DATES = "Always confirm dates on the official page before you apply."
 LIMITED = "Only some applicants can use this one, so read the page's words."
+UNDATED = "It gives no date, so check that this is the call for your year."
 DEPENDS = "This may depend on your citizenship or where you live."
 MORE_DATES = "The page has other dates that Japply couldn't read."
 WHEN = {
@@ -260,12 +261,13 @@ def _calls_for(change, subjects, today):
         return [], None, True
 
     def useful(calls):
-        kept = []
+        kept = {}
         for call in calls:
             name, about = known.get(call.course, (None, None))
             if not call.is_past(today) and (about is None or about & set(subjects)):
-                kept.append(replace(call, course=name))
-        return kept
+                # Some pages repeat the same call, for example once per tab.
+                kept.setdefault((name, call.opens, call.closes, call.quote), replace(call, course=name))
+        return list(kept.values())
 
     new, every = useful(new_calls(reading, page.text, change.added)), useful(reading.calls)
     headline = None
@@ -273,7 +275,8 @@ def _calls_for(change, subjects, today):
     if len(new) == len(every) == 1 and reading.complete:
         [call] = new
         course = call.course or (page.covers[0] if len(page.covers) == 1 else None)
-        if course and call.certain and not call.depends and not call.limited:
+        known_year = call.opens or call.closes or call.intake
+        if course and known_year and call.certain and not (call.depends or call.limited):
             headline = f"{course} call {call.summary(today)}"
     return new, headline, reading.complete
 
@@ -296,6 +299,8 @@ def _add_calls(email, calls, named, complete, today):
         notes = [quote]
         if call.limited or call.depends:
             notes.append(LIMITED if call.limited else DEPENDS)
+        if not call.opens and not call.closes and not call.intake:
+            notes.append(UNDATED)
         email.text += [line, *(f"  {note}" for note in notes), ""]
         rows.append(
             _paragraph(line, f"{TEXT}margin:14px 0 4px;font-weight:700;")
