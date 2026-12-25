@@ -40,7 +40,13 @@ export function ConfirmResult() {
         <Landscape stop={3} />
         <SiteHeader />
         <main className="message" aria-live="polite">
-          {state.name === "working" && <h1>Confirming…</h1>}
+          {state.name === "working" && (
+            <>
+              <h1>Confirming…</h1>
+              <p className="lead">This takes a few seconds.</p>
+              <div className="loading-bar" aria-hidden="true" />
+            </>
+          )}
           {state.name === "done" && (
             <>
               <h1 className="success-title">

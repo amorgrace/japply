@@ -10,6 +10,7 @@ from pathlib import Path
 from textwrap import shorten
 from typing import List, Optional
 
+from japply.config import settings
 from japply.db import Change, Page
 
 PICTURES = Path(__file__).resolve().parent / "pictures"
@@ -281,17 +282,23 @@ def page_changes(changes, broken=()):
 
 
 def sample():
-    """A call alert about a university that doesn't exist, to test the mail settings."""
-    page = Page(school="Sample University", url="https://www.universitaly.it/", covers=["Physics"])
+    """A call alert from a university that doesn't exist, to preview one and test the settings."""
+    page = Page(school="University of Amor", url=settings.website_url, covers=["Physics"])
     change = Change(
         page=page,
-        added=["Applications for 2027/28 open on 20 January 2027", "They close on 31 March 2027"],
+        added=[
+            "Applications for the MSc in Physics 2027/28 are now open",
+            "Who can apply: EU and non-EU students with a bachelor's degree in Physics or similar",
+            "Opens 20 January 2027, closes 31 March 2027 at 13:00 (Italian time)",
+            "Taught in English, 2 years, 40 places",
+            "Application fee: 30 euros",
+            "You need: transcript, degree certificate, passport, CV and English B2",
+        ],
         removed=["Applications for 2027/28 are not open yet"],
     )
     email = page_changes({change: page.covers})
-    note = "This is a test with made-up dates. Your Japply email settings work."
-    email.subject = "Japply test email"
-    email.preview = note
+    note = "This is only a preview. University of Amor and its dates are made up."
+    email.subject = f"Preview: {email.subject}"
     email.text = [note, "", *email.text]
     email.blocks.insert(0, _paragraph(note))
     return email

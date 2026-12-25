@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, Fragment } from "react";
 import styles from "./journey.module.css";
 
 /**
@@ -11,7 +11,7 @@ const LAYERS = {
   near: { width: 1700, first: 196, gap: 430 },
 };
 
-/** Beige paper cut in layers, with cobalt kept for the one thing to look at. */
+/** Beige paper cut in layers, with cobalt for the sun and boat and the Italian flag on landmarks. */
 const COLOURS = {
   distant: "#dcc7a1",
   distantShade: "#cfb78c",
@@ -23,7 +23,9 @@ const COLOURS = {
   snow: "#fbf4e6",
   roof: "#8a6b43",
   accent: "#1d3fd6",
-  accentShade: "#142c9c",
+  green: "#008c45",
+  white: "#fffdf7",
+  red: "#cd212a",
   window: "#6d5334",
   sea: "#86a0ea",
 };
@@ -120,11 +122,12 @@ function Florence() {
       {[401, 413, 425].map((x) => (
         <circle key={x} cx={x + 2} cy="54" r="2.6" fill={COLOURS.window} />
       ))}
-      <path fill={COLOURS.accent} d="M394 47c0-17 9-29 22-33 13 4 22 16 22 33Z" />
-      <path fill={COLOURS.accentShade} d="M416 14c13 4 22 16 22 33h-12c0-15-3-26-10-33Z" />
+      <path fill={COLOURS.green} d="M394 47c0-17 9-29 22-33-7 7-11 18-11 33Z" />
+      <path fill={COLOURS.white} d="M416 14c-7 7-11 18-11 33h22c0-15-4-26-11-33Z" />
+      <path fill={COLOURS.red} d="M416 14c13 4 22 16 22 33h-11c0-15-4-26-11-33Z" />
       <path
         fill="none"
-        stroke={COLOURS.wall}
+        stroke={COLOURS.shade}
         strokeWidth="1"
         d="M416 14c-7 7-11 18-11 33M416 14c7 7 11 18 11 33M416 14v33"
       />
@@ -160,12 +163,27 @@ function Rome() {
     <g>
       <path fill={COLOURS.wall} d="M548 84V40c18-4 48-5 66-3l3 13 10 1 2 14h14l9 3v16Z" />
       <path fill={COLOURS.shade} d="M610 84V37l4 0 3 13 10 1 2 14h14l9 3v16Z" />
-      <path fill={COLOURS.accent} d="M546 39c20-5 50-6 69-3l.6 2.600c-19-2-49-1-68 3Z" />
+      <path fill="url(#flag)" d="M546 39c20-5 50-6 69-3l.6 2.600c-19-2-49-1-68 3Z" />
       <path fill={COLOURS.roof} d="M548 53.500c25-2 55-2 79-1v2c-24-1-54-1-79 1ZM548 68.500h95v2h-95z" />
       {tier(41, 550, 616)}
       {tier(56, 550, 628)}
       {tier(71, 550, 652)}
     </g>
+  );
+}
+
+/** Green, white and red side by side, across whatever it fills. */
+function Flag() {
+  const stripes = [COLOURS.green, COLOURS.white, COLOURS.red];
+  return (
+    <linearGradient id="flag">
+      {stripes.map((colour, index) => (
+        <Fragment key={colour}>
+          <stop offset={index / 3} stopColor={colour} />
+          <stop offset={(index + 1) / 3} stopColor={colour} />
+        </Fragment>
+      ))}
+    </linearGradient>
   );
 }
 
@@ -188,6 +206,9 @@ export function Landscape({ stop }: { stop: number }) {
         <path fill={COLOURS.distantShade} d="M464 45l5 2 34 34c14 5 30 6 50 6l-60 13c-18-20-26-36-29-55Z" />
       </Layer>
       <Layer name="middle" stop={stop}>
+        <defs>
+          <Flag />
+        </defs>
         <path
           fill={COLOURS.hill}
           d="M-400 80c90-34 260-26 400-6 60-22 110-20 160-6s110 10 190 2 170-14 280 2 150-4 250 2 160 10 260 12h260v14H-400Z"
@@ -196,7 +217,7 @@ export function Landscape({ stop }: { stop: number }) {
         <path fill={COLOURS.sea} d="M60 100c10-9 60-13 140-13s150 6 170 13Z" />
         <path fill={COLOURS.wall} d="M226 40h9v44h-9z" />
         <path fill={COLOURS.shade} d="M232 40h3v44h-3z" />
-        <path fill={COLOURS.accent} d="M224.5 40l6-14 6 14z" />
+        <path fill="url(#flag)" d="M224.5 40l6-14 6 14z" />
         <path fill={COLOURS.window} d="M229 52v-5a1.5 1.5 0 0 1 3 0v5z" />
         <House x={236} base={86} width={22} height={22} />
         <House x={208} base={87} width={17} height={16} />
