@@ -126,3 +126,34 @@ def test_a_reader_that_crashes_does_not_stop_the_alert(monkeypatch):
 
     monkeypatch.setattr("japply.emails.read_calls", crash)
     assert "Applications close 31 March 2027" in alert("Applications close 31 March 2027").as_text()
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Call Two: 1 December 2026 – 1 March 2027", "is open, closes 1 March 2027"),
+        ("Registering\nThe first call for admission is open from 15 January to 15 March 2027.", "opens 15 January 2027, closes 15 March 2027"),
+        ("Enrolment\nVisa applicants must apply by 31 March 2027", "closes 31 March 2027"),
+        ("2027/28 APPLICATIONS NOW OPEN!\n21 Oct 2026", "is open"),  # the day it was posted
+        ("Application open Master's degree PHYSICS(WPH-LM) 2026-11-09 00:00 2027-02-01 23:59 2027-08-31 23:59", "is open"),
+        ("The call center is open", None),
+        ("Application calls\nuntil 15/06/2027", None),
+        ("Applications to the a.y. 2024/2025 are now open!\n1 Oct 2023", None),
+        ("The second call for the Academic Year 2026/2027 is now open.", None),
+        ("2027/28 Applications opening soon!\n21 Dec 2026", None),
+        ("Applications for 2027/2028 are open exclusively to candidates with a diploma.", None),
+        ("Admission\nRegistrations open until 26th January 2027, 1 pm", None),
+        ("Admission\nBy June 15th, 2027: pre-accepted students will have to register", None),
+        ("A partire dal 10 febbraio 2025 i bandi sono pubblicati alla pagina", None),
+    ],
+)  # fmt: skip
+def test_wording_from_real_pages(text, expected):
+    day = date(2026, 12, 25)
+    calls = [call for call in read_calls(text, NAMES).calls if not call.is_past(day)]
+    assert [call.summary(day) for call in calls] == ([expected] if expected else [])
+
+
+def test_calls_for_some_applicants_are_marked():
+    email = alert("Call Three: 1 April 2027 – 1 June 2027 (only for EU students)")
+    assert "Only some applicants can use this one" in email.as_text()
+    assert "2027" not in email.subject

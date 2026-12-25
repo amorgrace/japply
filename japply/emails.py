@@ -26,6 +26,7 @@ MAX_LINES_SHOWN = 12  # per page, in the designed version, which links to the re
 MAX_CALLS = 8  # per page
 MAX_SUBJECTS = 3  # named per page, because some pages cover every subject
 CHECK_DATES = "Always confirm dates on the official page before you apply."
+LIMITED = "Only some applicants can use this one, so read the page's words."
 DEPENDS = "This may depend on your citizenship or where you live."
 MORE_DATES = "The page has other dates that Japply couldn't read."
 WHEN = {
@@ -272,7 +273,7 @@ def _calls_for(change, subjects, today):
     if len(new) == len(every) == 1 and reading.complete:
         [call] = new
         course = call.course or (page.covers[0] if len(page.covers) == 1 else None)
-        if course and call.certain and not call.depends:
+        if course and call.certain and not call.depends and not call.limited:
             headline = f"{course} call {call.summary(today)}"
     return new, headline, reading.complete
 
@@ -292,7 +293,9 @@ def _add_calls(email, calls, named, complete, today):
         summary = call.summary(today)
         line = f"{call.course}: {summary}" if call.course else _capital(summary.replace("is open", "open now"))
         quote = f"The page says: \u201c{shorten(call.quote, 300, placeholder='...')}\u201d"
-        notes = [quote, DEPENDS] if call.depends else [quote]
+        notes = [quote]
+        if call.limited or call.depends:
+            notes.append(LIMITED if call.limited else DEPENDS)
         email.text += [line, *(f"  {note}" for note in notes), ""]
         rows.append(
             _paragraph(line, f"{TEXT}margin:14px 0 4px;font-weight:700;")
