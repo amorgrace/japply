@@ -1,0 +1,132 @@
+"""Check every page, record what changed and email it."""
+
+import logging
+import threading
+
+from sqlalchemy import select
+
+from japply import mailer
+from japply.config import settings
+from japply.db import Change, Page, Session, now
+from japply.fetcher import READABLE, fetch_all, load_targets
+
+log = logging.getLogger("uvicorn.error")
+
+FAILURES_BEFORE_WARNING = 3
+MAX_LINES = 40  # per page in an email
+
+_running = threading.Lock()
+
+
+def compare(old, new):
+    """Return (added, removed) lines. Lines that only moved are ignored."""
+    old_lines, new_lines = old.splitlines(), new.splitlines()
+    old_set, new_set = set(old_lines), set(new_lines)
+    added = [line for line in dict.fromkeys(new_lines) if line not in old_set]
+    removed = [line for line in dict.fromkeys(old_lines) if line not in new_set]
+    return added, removed
+
+
+def record(session, row):
+    """Store one fetch result. Return True if the page changed."""
+    page = session.scalar(select(Page).where(Page.url == row["url"]))
+    if page is None:
+        page = Page(url=row["url"], failures=0, failure_reported=False)
+        session.add(page)
+    page.school, page.kind, page.covers = row["school"], row["kind"], row["covers"]
+    page.result, page.detail, page.checked_at = row["result"], row["detail"], now()
+
+    if row["result"] not in READABLE:
+        # Keep the last good text, or the recovery would look like a change.
+        page.failures += 1
+        return False
+
+    page.failures, page.failure_reported = 0, False
+    previous, page.text = page.text, row["text"]
+    if previous is None:
+        return False
+    added, removed = compare(previous, row["text"])
+    if not added and not removed:
+        return False
+    session.add(Change(page=page, added=added, removed=removed))
+    return True
+
+
+def _section(title, lines):
+    if not lines:
+        return []
+    shown = [f"  {line}" for line in lines[:MAX_LINES]]
+    if len(lines) > MAX_LINES:
+        shown.append(f"  ...and {len(lines) - MAX_LINES} more lines")
+    return [title, *shown, ""]
+
+
+def compose(changes, broken):
+    parts = []
+    for change in changes:
+        page = change.page
+        parts += [f"{page.school} ({', '.join(page.covers)})", f"Official link: {page.url}", ""]
+        parts += _section("New on the page:", change.added)
+        parts += _section("Removed from the page:", change.removed)
+    if broken:
+        parts.append("Japply can't read these pages now, so check them yourself:")
+        parts += [f"  {page.school}: {page.url} ({page.detail})" for page in broken]
+        parts.append("")
+    parts.append("Always confirm dates on the official page before you apply.")
+
+    schools = list(dict.fromkeys(change.page.school for change in changes))
+    if schools:
+        subject = f"Japply: admission page changed at {', '.join(schools[:3])}"
+        if len(schools) > 3:
+            subject += f" and {len(schools) - 3} more"
+    else:
+        subject = "Japply: some admission pages can't be read"
+    return subject, "\n".join(parts)
+
+
+def send_pending(session):
+    """Email everything not yet emailed. A failed send is retried at the next check."""
+    changes = session.scalars(
+        select(Change).where(Change.emailed_at.is_(None)).order_by(Change.id)
+    ).all()
+    broken = session.scalars(
+        select(Page).where(
+            Page.failures >= FAILURES_BEFORE_WARNING, Page.failure_reported.is_(False)
+        )
+    ).all()
+    if not changes and not broken:
+        return "nothing to send"
+
+    try:
+        outcome = mailer.send(*compose(changes, broken))
+    except Exception as error:  # any mail problem must leave the changes pending
+        log.exception("Could not send the alert email")
+        return f"failed, will retry at the next check: {error}"
+    for change in changes:
+        change.emailed_at = now()
+    for page in broken:
+        page.failure_reported = True
+    session.commit()
+    return outcome
+
+
+def run_check():
+    """Check all pages once. Return a summary, or None if a check is already running."""
+    if not _running.acquire(blocking=False):
+        return None
+    try:
+        rows = fetch_all(load_targets(settings.school_list))
+        with Session() as session:
+            changed = sum([record(session, row) for row in rows])
+            session.commit()
+            email = send_pending(session)
+        summary = {
+            "checked": len(rows),
+            "readable": sum(row["result"] in READABLE for row in rows),
+            "changed": changed,
+            "email": email,
+        }
+        log.info("Check finished: %s", summary)
+        return summary
+    finally:
+        _running.release()

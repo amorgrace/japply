@@ -1,6 +1,6 @@
 # japply
 
-Watches university admission pages and emails you when a call opens. Starting with Italy.
+Watches university admission pages and emails you when something changes. Starting with Italy.
 
 ## Setup
 
@@ -8,7 +8,31 @@ Watches university admission pages and emails you when a call opens. Starting wi
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
 ```
+
+Fill in `.env` to get real emails. Until then, emails are saved in `output/emails/`.
+
+## Run
+
+```
+uvicorn japply.main:app
+```
+
+Open http://127.0.0.1:8000/docs to use it from the browser:
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /pages` | Every page being watched and how its last check went |
+| `GET /changes` | The latest changes found |
+| `POST /check` | Check every page now |
+| `POST /test-email` | Send yourself a sample email |
+
+The first check only saves each page. Later checks compare against the saved copy and email what changed, with the official link.
+Checks run every day at `CHECK_HOUR` while the app is running, and at startup if the last one was over a day ago.
+A page that can't be read three checks in a row is reported by email too.
+
+The API has no login, so keep it on your own computer for now.
 
 ## Check which pages can be fetched
 
@@ -26,3 +50,10 @@ The full results, including the text of each page, are saved in `output/`.
 | `EMPTY` | It opened with almost no text, so it probably needs a real browser |
 | `BLOCKED` | The site refused the request or showed a bot check |
 | `ERROR` | Timeout, certificate problem, missing page or similar |
+
+## Tests
+
+```
+pip install -r requirements-dev.txt
+pytest
+```
