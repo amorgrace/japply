@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select
 from sqlalchemy.orm import joinedload
 
-from japply import mailer
+from japply import emails, mailer, subscribers
 from japply.config import settings
 from japply.db import Base, Change, Page, Session, engine, now
 from japply.fetcher import load_targets
@@ -38,6 +38,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Japply", lifespan=lifespan)
+app.include_router(subscribers.router)
 
 
 class CheckSummary(BaseModel):
@@ -45,6 +46,7 @@ class CheckSummary(BaseModel):
     readable: int
     changed: int
     email: str
+    subscribers_emailed: int
 
 
 class PageOut(BaseModel):
@@ -121,9 +123,9 @@ def check_now():
 
 @app.post("/test-email")
 def test_email():
-    """Send yourself a sample email to confirm the mail settings."""
+    """Send yourself a made-up call alert to confirm the mail settings."""
     try:
-        outcome = mailer.send("Japply test email", "Your Japply email settings work.")
+        outcome = mailer.send(emails.sample())
     except Exception as error:  # show the mail server's own message
         raise HTTPException(502, f"Could not send: {error}") from error
     return {"email": outcome}

@@ -1,0 +1,404 @@
+.screen {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  overflow: clip;
+  background: var(--beige);
+}
+
+.content {
+  position: relative;
+  padding: max(20px, env(safe-area-inset-top, 0px)) var(--gutter) 40px;
+}
+
+.content main {
+  max-width: 1240px;
+  margin: clamp(12px, 5svh, 64px) auto 0;
+}
+
+.screen[data-done="true"] .panel:not([data-place="current"]) {
+  display: none; /* or the hidden course list would keep the page tall */
+}
+
+/* The last screen has the most to read, so the view gets lower and stays clear of the words. */
+@media (min-width: 861px) {
+  .screen[data-done="true"] .landscape {
+    --height: max(30svh, 17vw);
+  }
+
+  .screen[data-done="true"] .content {
+    padding-bottom: max(24svh, 13.6vw);
+  }
+}
+
+/* The sentence grows a line at a time as you answer. */
+
+.sentence {
+  font: 700 clamp(35px, min(6.4vw, 8.8svh), 88px) / 1.06 var(--display);
+  letter-spacing: -0.035em;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.24em;
+  transition:
+    opacity 420ms var(--arrive),
+    transform 640ms var(--arrive),
+    filter 420ms var(--arrive);
+
+  @starting-style {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateX(min(16vw, 180px));
+  }
+}
+
+.line[data-late="true"] {
+  transition-delay: 110ms;
+}
+
+.answer {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+/* The flag shows through the letters. The dark edge keeps the white part readable on beige. */
+.flag {
+  --edge: max(0.02em, 0.7px);
+  padding-block: 0.12em;
+  background: var(--flag);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  letter-spacing: 0;
+  filter: drop-shadow(var(--edge) 0 0 var(--ink)) drop-shadow(calc(-1 * var(--edge)) 0 0 var(--ink))
+    drop-shadow(0 var(--edge) 0 var(--ink)) drop-shadow(0 calc(-1 * var(--edge)) 0 var(--ink));
+}
+
+.answer.address {
+  font-size: 0.62em;
+}
+
+.answer svg {
+  width: 0.36em;
+  margin-inline-start: 0.2em;
+}
+
+button.answer {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 0.055em;
+  text-underline-offset: 0.12em;
+}
+
+.line input {
+  flex: 1 1 5em;
+  width: 100%;
+  height: auto;
+  max-width: 13em;
+  padding: 0 0 0.02em;
+  border: 0;
+  border-bottom: 0.06em solid var(--ink);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  caret-color: var(--accent);
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.line input::placeholder {
+  color: #7b6345;
+}
+
+.line input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.line input[type="email"] {
+  max-width: none;
+  font-size: 0.8em;
+}
+
+/* Controls for the current line. They leave to the left and arrive from the right. */
+
+.panels {
+  display: grid;
+  margin-top: clamp(20px, 3.4svh, 36px);
+}
+
+.panel {
+  grid-area: 1 / 1;
+  align-self: start;
+  max-width: 480px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 160ms var(--arrive),
+    transform 240ms var(--arrive),
+    visibility 0s 240ms;
+}
+
+.panel:last-child {
+  max-width: 620px;
+}
+
+.panel[data-place="before"] {
+  transform: translateX(-64px);
+}
+
+.panel[data-place="after"] {
+  transform: translateX(96px);
+}
+
+.panel[data-place="current"] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 420ms var(--arrive) 180ms,
+    transform 640ms var(--arrive) 180ms,
+    visibility 0s;
+}
+
+.panel p {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.panel a,
+.link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.panel > :global(.button) {
+  margin-top: 22px;
+}
+
+.back:active {
+  transform: scale(0.97);
+}
+
+.back {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 140ms var(--arrive);
+}
+
+.options {
+  max-height: min(330px, 36svh);
+  margin: 0 0 12px;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 18px 40px -12px rgb(70 48 20 / 0.4);
+  list-style: none;
+  scrollbar-color: #cdbb99 transparent;
+}
+
+.options button:not(.link) {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.options button:active:not(.link),
+.options button[aria-current] {
+  background: #f3e8d3;
+}
+
+.options small {
+  display: block;
+  color: #6b563b;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.note {
+  padding: 14px 16px;
+  font-weight: 500;
+}
+
+.terms {
+  display: flex;
+  gap: 12px;
+  padding-block: 4px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.terms input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 1px 0 0;
+  accent-color: var(--ink);
+}
+
+.panel .error {
+  min-height: 1.5em;
+  margin-block: 6px;
+  color: #9c1405;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.panel .count {
+  width: fit-content;
+  margin-top: 18px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: #fff;
+  font-size: 16px;
+}
+
+.panel .finish {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+  font: 700 clamp(26px, 3vw, 36px) / 1.08 var(--display);
+  letter-spacing: -0.025em;
+}
+
+.panel .finish + p {
+  margin-bottom: 12px;
+}
+
+/* The view moves along with you. */
+
+.landscape {
+  --height: max(43svh, 25vw);
+  --landmark: 70vw; /* clear of the form on the left */
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--height);
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+  filter: drop-shadow(0 -3px 5px rgb(80 55 20 / 0.22));
+  transform: translateX(calc(var(--landmark) + var(--centre)));
+  transition: transform 1200ms cubic-bezier(0.65, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.sun {
+  position: absolute;
+  right: 8vw;
+  bottom: 78%;
+  width: calc(var(--height) * 0.17);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--flag);
+  box-shadow: 0 0 5px rgb(80 55 20 / 0.3);
+  transform: translate(calc(var(--stop) * -4vw), calc(var(--stop) * 16%));
+  transition: transform 1200ms cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .options button:hover:not(.link) {
+    background: #f5eee0;
+  }
+}
+
+@media (max-width: 860px) {
+  .landscape {
+    --height: 38svh;
+    --landmark: 50vw;
+  }
+
+  .actions :global(.button) {
+    flex: 1;
+  }
+
+  .screen[data-done="true"] {
+    padding-bottom: calc(34svh + 100lvh - 100svh);
+    min-height: 100lvh;
+  }
+
+  /* When the browser bar tucks away, more sea shows instead of the list below. */
+  .screen[data-done="true"] .landscape {
+    bottom: calc(100lvh - 100svh);
+    box-shadow: 0 100px 0 #7fae93;
+  }
+}
+
+@media (forced-colors: active) {
+  .flag {
+    background: none;
+    -webkit-text-fill-color: currentcolor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .sun {
+    transition: none;
+  }
+
+  .line {
+    transition: opacity 200ms ease;
+
+    @starting-style {
+      filter: none;
+      transform: none;
+    }
+  }
+
+  .panel,
+  .back:active {
+    transform: none !important;
+  }
+}
