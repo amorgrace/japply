@@ -368,7 +368,7 @@ button.answer {
   }
 
   .screen[data-done="true"] {
-    padding-bottom: 26svh;
+    padding-bottom: 34svh;
     min-height: 0;
   }
 
