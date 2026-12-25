@@ -259,6 +259,12 @@ def test_sent_email_has_both_versions_and_its_picture(monkeypatch):
     [picture] = [part for part in message.walk() if part.get_content_type() == "image/png"]
     assert picture["Content-ID"] == "<picture>" and "cid:picture" in html
 
+    monkeypatch.setattr(settings, "mail_from", "alerts@example.com")
+    monkeypatch.setattr(settings, "reply_to", "help@example.com")
+    assert sign_up("b@example.com") == 202
+    assert sent[1]["From"] == "Japply <alerts@example.com>"
+    assert sent[1]["Reply-To"] == "help@example.com"
+
 
 def test_page_text_cannot_add_markup_to_an_alert():
     page = Page(school="<b>A</b>", url='https://example.edu/?a=1&b="', covers=["Physics"])

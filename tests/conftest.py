@@ -2,7 +2,8 @@ import os
 
 # Set before japply is imported, so tests never touch the real database or mail account.
 os.environ.update(
-    DATABASE_URL="sqlite://", ALERT_EMAIL="", SMTP_USER="", SMTP_PASSWORD=""
+    DATABASE_URL="sqlite://", ALERT_EMAIL="", SMTP_USER="", SMTP_PASSWORD="",
+    MAIL_FROM="", REPLY_TO="",
 )
 
 import pytest  # noqa: E402
