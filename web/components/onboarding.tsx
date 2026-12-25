@@ -5,7 +5,15 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "rea
 import { BoardingPass } from "@/components/boarding-pass";
 import { MatchList } from "@/components/match-list";
 import { SiteHeader } from "@/components/site-header";
-import { ApiError, getCourses, getMatches, type Matches, signUp } from "@/lib/api";
+import {
+  ApiError,
+  getCourses,
+  getMatches,
+  getSuggestions,
+  type Matches,
+  signUp,
+  type Suggestion,
+} from "@/lib/api";
 
 const LAST_STEP = 2;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -62,6 +70,7 @@ export function Onboarding() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState("");
+  const [suggested, setSuggested] = useState<{ search: string; found: Suggestion[] }>();
   const [course, setCourse] = useState("");
   const [matches, setMatches] = useState<Matches>();
   const [email, setEmail] = useState("");
@@ -98,7 +107,27 @@ export function Onboarding() {
 
   const found = matches?.course === course ? matches : undefined;
   const typed = search.trim().toLowerCase();
-  const shown = courses?.filter((name) => name.toLowerCase().includes(typed)) ?? [];
+  const byName = courses?.filter((name) => name.toLowerCase().includes(typed)) ?? [];
+  const suggestions = suggested?.search === typed ? suggested.found : undefined;
+  const shown: { name: string; example?: string }[] = [
+    ...byName.map((name) => ({ name })),
+    ...(suggestions ?? [])
+      .filter(({ subject }) => !byName.includes(subject))
+      .map(({ subject, example }) => ({ name: subject, example })),
+  ];
+  const searching = typed.length >= 3 && !suggestions;
+
+  // People also search for a course name, such as cosmology, that isn't a subject here.
+  useEffect(() => {
+    if (typed.length < 3) return;
+    let stale = false;
+    const save = (found: Suggestion[]) => !stale && setSuggested({ search: typed, found });
+    const timer = setTimeout(() => getSuggestions(typed).then(save, () => save([])), 200);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [typed]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -174,7 +203,7 @@ export function Onboarding() {
               </div>
               <fieldset className="course-list">
                 <legend className="sr-only">Course</legend>
-                {shown.map((name) => (
+                {shown.map(({ name, example }) => (
                   <label key={name}>
                     <input
                       type="radio"
@@ -183,10 +212,13 @@ export function Onboarding() {
                       checked={name === course}
                       onChange={() => setCourse(name)}
                     />
-                    {name}
+                    <span>
+                      {name}
+                      {example && <small>Includes {example}</small>}
+                    </span>
                   </label>
                 ))}
-                {courses && shown.length === 0 && (
+                {courses && shown.length === 0 && !searching && (
                   <p className="empty">
                     Nothing matches “{search.trim()}”. Try a broader word, like “physics”.
                   </p>

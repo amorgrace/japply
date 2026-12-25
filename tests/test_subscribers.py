@@ -16,10 +16,13 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def lists(tmp_path, monkeypatch):
-    def course(school, subject, windows=()):
+    def course(school, subject, windows=(), other=None, name=None):
         return {
             "school": school,
-            "name": subject,
+            "name": name or subject,
+            "original_name": None,
+            "other_subject": other,
+            "language": "en",
             "subject": subject,
             "url": "https://example.edu/course",
             "url_kind": "course",
@@ -30,6 +33,7 @@ def lists(tmp_path, monkeypatch):
         "Physics": ["Astrophysics"],
         "Astrophysics": ["Physics"],
         "Optics": ["Physics"],
+        "Cosmology": ["Physics"],
         "Law": [],
     }
     subjects = [{"name": name, "related": names} for name, names in related.items()]
@@ -39,7 +43,7 @@ def lists(tmp_path, monkeypatch):
         course("A University", "Physics"),
         course("B University", "Physics", [is_open]),
         course("C University", "Astrophysics"),
-        course("D University", "Law"),
+        course("D University", "Law", other="Optics", name="Patents and Light"),
     ]
     page = {
         "covers": ["Physics"],
@@ -91,10 +95,25 @@ def test_matches_put_open_calls_first_and_keep_related_apart():
     assert [m["watched"] for m in found["exact"]] == [False, True]
 
 
-def test_course_nobody_offers_still_gets_related_ones():
+def test_second_subject_counts_as_a_match():
     found = client.get("/api/matches", params={"course": "Optics"}).json()
+    assert [m["course"] for m in found["exact"]] == ["Patents and Light"]
+    assert len(found["related"]) == 2
+
+
+def test_course_nobody_offers_still_gets_related_ones():
+    found = client.get("/api/matches", params={"course": "Cosmology"}).json()
     assert found["exact"] == []
     assert len(found["related"]) == 2
+
+
+def test_searching_a_course_name_suggests_its_subject():
+    def search(text):
+        return client.get("/api/suggestions", params={"search": text}).json()
+
+    assert search("patents") == [{"subject": "Law", "example": "Patents and Light"}]
+    assert search("patents mechanics") == search("patents")
+    assert search("zzz") == search("p") == []
 
 
 @pytest.mark.parametrize(

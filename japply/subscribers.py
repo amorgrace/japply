@@ -13,7 +13,14 @@ from sqlalchemy import delete, func, select, update
 
 from japply import mailer
 from japply.config import settings
-from japply.courses import Matches, find_matches, related_subjects, wanted_subjects
+from japply.courses import (
+    Matches,
+    Suggestion,
+    find_matches,
+    related_subjects,
+    suggest_subjects,
+    wanted_subjects,
+)
 from japply.db import Change, Session, Subscriber, now
 
 log = logging.getLogger("uvicorn.error")
@@ -26,9 +33,11 @@ MAX_COURSES = 10  # per section in the welcome email
 WHEN = {
     "open": "open now",
     "upcoming": "not open yet",
-    "unknown": "dates not announced yet",
+    "unknown": "check the site for dates",
     "closed": "closed",
 }
+
+TAUGHT_IN = {"en": "in English", "it": "in Italian", "mixed": "partly in English"}
 
 router = APIRouter(prefix="/api", tags=["website"])
 
@@ -59,6 +68,13 @@ def _require_course(course):
 @router.get("/options", response_model=Options)
 def options():
     return {"courses": sorted(related_subjects())}
+
+
+@router.get("/suggestions", response_model=List[Suggestion])
+def suggestions(search: str):
+    """Subjects to pick when the search is the name of a course, such as cosmology."""
+    search = search.strip()
+    return suggest_subjects(search) if len(search) >= 3 else []
 
 
 @router.get("/matches", response_model=Matches)
@@ -177,7 +193,8 @@ def _course_lines(title, found):
             when = f"open until {match.closes:%d %B %Y}"
         elif match.status == "upcoming":
             when = f"opens {match.opens:%d %B %Y}"
-        lines += [f"{match.course}, {match.school} ({when})", match.url]
+        details = "; ".join(filter(None, [TAUGHT_IN.get(match.language), when]))
+        lines += [f"{match.course}, {match.school} ({details})", match.url]
         lines += [] if match.watched else ["We don't check this university yet, so look yourself."]
         lines.append("")
     if len(found) > MAX_COURSES:

@@ -1,7 +1,7 @@
 export type Match = {
   school: string;
   course: string;
-  subject: string;
+  language: "en" | "it" | "mixed" | null;
   url: string;
   is_course_page: boolean;
   watched: boolean;
@@ -11,6 +11,9 @@ export type Match = {
 };
 
 export type Matches = { course: string; exact: Match[]; related: Match[] };
+
+/** A subject to pick, and one of its courses that matched the search. */
+export type Suggestion = { subject: string; example: string };
 
 export class ApiError extends Error {
   constructor(public status: number) {
@@ -34,6 +37,10 @@ function post(path: string, body: object) {
 
 export async function getCourses(): Promise<string[]> {
   return (await (await request("/options")).json()).courses;
+}
+
+export async function getSuggestions(search: string): Promise<Suggestion[]> {
+  return (await request(`/suggestions?search=${encodeURIComponent(search)}`)).json();
 }
 
 export async function getMatches(course: string): Promise<Matches> {

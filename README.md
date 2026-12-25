@@ -54,6 +54,7 @@ To run one check without starting the app, use `python scripts/check_now.py`.
 
 `data/subjects.json` lists the courses people can pick and what is related to each.
 `data/italy_courses.json` lists which university teaches what.
+The search box also finds a subject by the name of one of its courses, so "cosmology" leads to Astrophysics.
 
 The website passes on only `/api`. Everything else in the backend has no login, so don't expose port 8000 to the internet.
 Gmail limits how many emails an account can send each day, so use a mail service before there are many subscribers.

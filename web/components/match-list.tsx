@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Match, Matches } from "@/lib/api";
 
 const FIRST_SHOWN = 8;
+const TAUGHT_IN = { en: "Taught in English", it: "Taught in Italian", mixed: "Partly in English" };
 
 function isWatched(match: Match) {
   return match.watched;
@@ -22,7 +23,7 @@ function status({ status, opens, closes }: Match) {
   if (status === "open") return closes ? `Open until ${day(closes)}` : "Open now";
   if (status === "upcoming" && opens) return `Opens ${day(opens)}`;
   if (status === "closed" && closes) return `Closed ${day(closes)}`;
-  return closes ? `Closes ${day(closes)}` : "Dates not announced yet";
+  return closes ? `Closes ${day(closes)}` : "Check the site for dates";
 }
 
 function Section({ title, note, matches }: { title: string; note?: string; matches: Match[] }) {
@@ -39,7 +40,8 @@ function Section({ title, note, matches }: { title: string; note?: string; match
             <div>
               <h3>{match.school}</h3>
               <p>{match.course}</p>
-              {!match.watched && <p className="unwatched">No alerts from this one yet</p>}
+              {match.language && <p className="detail">{TAUGHT_IN[match.language]}</p>}
+              {!match.watched && <p className="detail">No alerts from this one yet</p>}
             </div>
             <p className="status" data-status={match.status}>
               {status(match)}
