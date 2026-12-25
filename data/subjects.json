@@ -1,0 +1,20 @@
+{
+  "subjects": [
+    {
+      "name": "Economics",
+      "related": []
+    },
+    {
+      "name": "Physics",
+      "related": [
+        "Quantum Science"
+      ]
+    },
+    {
+      "name": "Quantum Science",
+      "related": [
+        "Physics"
+      ]
+    }
+  ]
+}

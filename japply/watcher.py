@@ -5,7 +5,7 @@ import threading
 
 from sqlalchemy import select
 
-from japply import mailer
+from japply import mailer, subscribers
 from japply.config import settings
 from japply.db import Change, Page, Session, now
 from japply.fetcher import READABLE, fetch_all, load_targets
@@ -14,6 +14,7 @@ log = logging.getLogger("uvicorn.error")
 
 FAILURES_BEFORE_WARNING = 3
 MAX_LINES = 40  # per page in an email
+MAX_SUBJECTS = 3  # named per page, because some pages cover every subject
 
 _running = threading.Lock()
 
@@ -61,11 +62,18 @@ def _section(title, lines):
     return [title, *shown, ""]
 
 
-def compose(changes, broken):
+def _name(subjects):
+    named = ", ".join(subjects[:MAX_SUBJECTS])
+    extra = len(subjects) - MAX_SUBJECTS
+    return f"{named} and {extra} more" if extra > 0 else named
+
+
+def compose(changes, broken=()):
+    """Return (subject, body). `changes` maps each change to the subjects to name for it."""
     parts = []
-    for change in changes:
+    for change, subjects in changes.items():
         page = change.page
-        parts += [f"{page.school} ({', '.join(page.covers)})", f"Official link: {page.url}", ""]
+        parts += [f"{page.school} ({_name(sorted(subjects))})", f"Official link: {page.url}", ""]
         parts += _section("New on the page:", change.added)
         parts += _section("Removed from the page:", change.removed)
     if broken:
@@ -103,7 +111,7 @@ def send_pending(session, watched):
         return "nothing to send"
 
     try:
-        outcome = mailer.send(*compose(changes, broken))
+        outcome = mailer.send(*compose({c: c.page.covers for c in changes}, broken))
     except Exception as error:  # any mail problem must leave the changes pending
         log.exception("Could not send the alert email")
         return f"failed, will retry at the next check: {error}"
@@ -125,11 +133,14 @@ def run_check():
             changed = sum([record(session, row) for row in rows])
             session.commit()
             email = send_pending(session, [row["url"] for row in rows])
+            subscribers.forget_unconfirmed(session)
+            emailed = subscribers.send_alerts(session, compose)
         summary = {
             "checked": len(rows),
             "readable": sum(row["result"] in READABLE for row in rows),
             "changed": changed,
             "email": email,
+            "subscribers_emailed": emailed,
         }
         log.info("Check finished: %s", summary)
         return summary

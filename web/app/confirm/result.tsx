@@ -1,0 +1,67 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { MatchList } from "@/components/match-list";
+import { ApiError, confirm, getMatches, type Matches } from "@/lib/api";
+
+type State =
+  | { name: "working" | "expired" | "failed" }
+  | { name: "done"; course: string; matches?: Matches };
+
+export function ConfirmResult() {
+  const token = useSearchParams().get("token") ?? "";
+  const [state, setState] = useState<State>({ name: "working" });
+
+  useEffect(() => {
+    let stale = false;
+    async function run() {
+      try {
+        const { course } = await confirm(token);
+        const matches = await getMatches(course).catch(() => undefined);
+        if (!stale) setState({ name: "done", course, matches });
+      } catch (error) {
+        const expired = error instanceof ApiError && error.status === 404;
+        if (!stale) setState({ name: expired ? "expired" : "failed" });
+      }
+    }
+    run();
+    return () => {
+      stale = true;
+    };
+  }, [token]);
+
+  return (
+    <>
+      <main className="message" aria-live="polite">
+        {state.name === "working" && <h1>Confirming…</h1>}
+        {state.name === "done" && (
+          <>
+            <h1>You&apos;re in</h1>
+            <p className="lead">
+              We&apos;ll email you when {state.course} calls in Italy open or change. Every email
+              has a link to stop.
+            </p>
+          </>
+        )}
+        {state.name === "expired" && (
+          <>
+            <h1>This link no longer works</h1>
+            <p className="lead">Links stop working after a week, or once you unsubscribe.</p>
+            <Link href="/" className="button">
+              Sign up again
+            </Link>
+          </>
+        )}
+        {state.name === "failed" && (
+          <>
+            <h1>We couldn&apos;t confirm that</h1>
+            <p className="lead">Your link is still good. Reload this page in a minute.</p>
+          </>
+        )}
+      </main>
+      {state.name === "done" && state.matches && <MatchList matches={state.matches} />}
+    </>
+  );
+}

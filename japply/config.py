@@ -10,7 +10,10 @@ class Settings(BaseSettings):
 
     database_url: str = f"sqlite:///{ROOT / 'japply.db'}"
     school_list: Path = ROOT / "data" / "italy_call_pages.json"
+    subject_list: Path = ROOT / "data" / "subjects.json"
+    course_list: Path = ROOT / "data" / "italy_courses.json"
     output_dir: Path = ROOT / "output"
+    website_url: str = "http://localhost:3000"  # where links in emails point
 
     alert_email: str = ""
     smtp_host: str = "smtp.gmail.com"
@@ -23,7 +26,7 @@ class Settings(BaseSettings):
 
     @property
     def can_send_email(self) -> bool:
-        return bool(self.alert_email and self.smtp_user and self.smtp_password)
+        return bool(self.smtp_user and self.smtp_password)
 
 
 settings = Settings()

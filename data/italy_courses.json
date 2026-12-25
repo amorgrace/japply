@@ -1,0 +1,279 @@
+{
+  "checked_on": "2026-12-25",
+  "courses": [
+    {
+      "school": "University of Padova",
+      "city": null,
+      "name": "Physics",
+      "subject": "Physics",
+      "language": "en",
+      "url": "https://apply.unipd.it/courses/course/15-physics",
+      "url_kind": "course",
+      "windows": [
+        {
+          "label": "Call one",
+          "opens": "2026-09-15",
+          "closes": "2026-11-15"
+        },
+        {
+          "label": "Call two",
+          "opens": "2026-12-01",
+          "closes": "2027-03-01"
+        }
+      ]
+    },
+    {
+      "school": "University of Padova",
+      "city": null,
+      "name": "Applied Economics",
+      "subject": "Economics",
+      "language": "en",
+      "url": "https://apply.unipd.it/courses/course/222-applied-economics",
+      "url_kind": "course",
+      "windows": [
+        {
+          "label": "Call one",
+          "opens": "2026-09-15",
+          "closes": "2026-11-15"
+        },
+        {
+          "label": "Call two",
+          "opens": "2026-12-01",
+          "closes": "2027-03-01"
+        }
+      ]
+    },
+    {
+      "school": "University of Pavia",
+      "city": null,
+      "name": "Physics",
+      "subject": "Physics",
+      "language": "en",
+      "url": "https://apply.unipv.eu/en_GB/news/new/93-application-calendar-202728",
+      "url_kind": "school",
+      "windows": [
+        {
+          "label": "Call 1",
+          "opens": "2026-11-12",
+          "closes": "2026-11-18"
+        },
+        {
+          "label": "Call 2",
+          "opens": "2027-01-12",
+          "closes": "2027-01-20"
+        }
+      ]
+    },
+    {
+      "school": "University of Pavia",
+      "city": null,
+      "name": "Economics",
+      "subject": "Economics",
+      "language": "en",
+      "url": "https://apply.unipv.eu/en_GB/news/new/93-application-calendar-202728",
+      "url_kind": "school",
+      "windows": [
+        {
+          "label": "Call 1",
+          "opens": "2026-11-12",
+          "closes": "2026-11-18"
+        },
+        {
+          "label": "Call 2",
+          "opens": "2027-01-12",
+          "closes": "2027-01-20"
+        }
+      ]
+    },
+    {
+      "school": "University of Udine",
+      "city": null,
+      "name": "Economics",
+      "subject": "Economics",
+      "language": "en",
+      "url": "https://www.uniud.it/en/uniud-international/International_Students/ammissione-non-ue/prima-arrivo-ue/iscrizioni-con-titolo-di-studio-estero",
+      "url_kind": "school",
+      "windows": [
+        {
+          "label": "Assessment period 1",
+          "opens": "2026-12-01",
+          "closes": "2027-01-15"
+        },
+        {
+          "label": "Assessment period 2",
+          "opens": "2027-01-16",
+          "closes": "2027-05-06"
+        }
+      ]
+    },
+    {
+      "school": "University of Trento",
+      "city": null,
+      "name": "Physics",
+      "subject": "Physics",
+      "language": "en",
+      "url": "https://webapps.unitn.it/Apply/en/Web/Home/master",
+      "url_kind": "school",
+      "windows": [
+        {
+          "label": "Physics",
+          "opens": "2027-01-14",
+          "closes": "2027-03-04"
+        }
+      ]
+    },
+    {
+      "school": "University of Trento",
+      "city": null,
+      "name": "Data and Economic Decisions",
+      "subject": "Economics",
+      "language": "en",
+      "url": "https://webapps.unitn.it/Apply/en/Web/Home/master",
+      "url_kind": "school",
+      "windows": [
+        {
+          "label": "Data and Economic Decisions, first call",
+          "opens": null,
+          "closes": "2027-03-04"
+        }
+      ]
+    },
+    {
+      "school": "University of Bologna",
+      "city": null,
+      "name": "Physics",
+      "subject": "Physics",
+      "language": "en",
+      "url": "https://corsi.unibo.it/2cycle/Physics/how-to-enrol",
+      "url_kind": "course",
+      "windows": []
+    },
+    {
+      "school": "University of Bologna",
+      "city": null,
+      "name": "Economics",
+      "subject": "Economics",
+      "language": "en",
+      "url": "https://corsi.unibo.it/2cycle/lmec/how-to-enrol",
+      "url_kind": "course",
+      "windows": [
+        {
+          "label": "Intake 1",
+          "opens": "2027-02-01",
+          "closes": "2027-03-01"
+        },
+        {
+          "label": "Intake 2",
+          "opens": "2027-03-17",
+          "closes": "2027-04-23"
+        }
+      ]
+    },
+    {
+      "school": "University of Turin",
+      "city": null,
+      "name": "Economics",
+      "subject": "Economics",
+      "language": "en",
+      "url": "https://apply.unito.it/en_GB/news/new/26-can-i-apply",
+      "url_kind": "school",
+      "windows": [
+        {
+          "label": "First call",
+          "opens": "2026-11-25",
+          "closes": "2027-01-29"
+        }
+      ]
+    },
+    {
+      "school": "University of Pisa",
+      "city": null,
+      "name": "Economics",
+      "subject": "Economics",
+      "language": "en",
+      "url": "https://mse.ec.unipi.it/admission/deadlines-applications/",
+      "url_kind": "course",
+      "windows": [
+        {
+          "label": "Foreign degree",
+          "opens": "2026-11-09",
+          "closes": "2027-04-30"
+        }
+      ]
+    },
+    {
+      "school": "University of Siena",
+      "city": null,
+      "name": "Economics",
+      "subject": "Economics",
+      "language": "en",
+      "url": "https://admission.unisi.it/?p=3003",
+      "url_kind": "school",
+      "windows": [
+        {
+          "label": "Winter intake",
+          "opens": null,
+          "closes": "2027-05-05"
+        }
+      ]
+    },
+    {
+      "school": "Sapienza University of Rome",
+      "city": null,
+      "name": "Physics",
+      "subject": "Physics",
+      "language": "en",
+      "url": "https://www.uniroma1.it/en/en/admissions",
+      "url_kind": "school",
+      "windows": [
+        {
+          "label": "Pre-selection",
+          "opens": "2026-12-15",
+          "closes": "2027-04-30"
+        }
+      ]
+    },
+    {
+      "school": "Sapienza University of Rome",
+      "city": null,
+      "name": "Economics",
+      "subject": "Economics",
+      "language": "en",
+      "url": "https://www.uniroma1.it/en/en/admissions",
+      "url_kind": "school",
+      "windows": [
+        {
+          "label": "Pre-selection",
+          "opens": "2026-12-15",
+          "closes": "2027-04-30"
+        }
+      ]
+    },
+    {
+      "school": "University of Milan",
+      "city": null,
+      "name": "Economics",
+      "subject": "Economics",
+      "language": "en",
+      "url": "https://apply.unimi.it/",
+      "url_kind": "school",
+      "windows": [
+        {
+          "label": "Open-access master's, visa applicants",
+          "opens": "2027-01-20",
+          "closes": "2027-03-31"
+        }
+      ]
+    },
+    {
+      "school": "University of Naples Federico II",
+      "city": "Naples",
+      "name": "Quantum Science and Engineering",
+      "subject": "Quantum Science",
+      "language": "en",
+      "url": "https://qse.unina.it/enrollment/",
+      "url_kind": "course",
+      "windows": []
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from sqlalchemy import JSON, ForeignKey, create_engine
+from sqlalchemy import JSON, ForeignKey, UniqueConstraint, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 from japply.config import settings
@@ -45,6 +45,25 @@ class Change(Base):
     emailed_at: Mapped[Optional[datetime]]
 
     page: Mapped[Page] = relationship()
+
+
+class Subscriber(Base):
+    """One address waiting for calls in one course. Deleted when they unsubscribe."""
+
+    __tablename__ = "subscribers"
+    __table_args__ = (UniqueConstraint("email", "course"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str]
+    course: Mapped[str]
+    country: Mapped[str] = mapped_column(default="IT")
+    degree: Mapped[str] = mapped_column(default="MSc")
+    token: Mapped[str] = mapped_column(unique=True)
+    terms_version: Mapped[str]
+    terms_accepted_at: Mapped[datetime] = mapped_column(default=now)
+    mailed_at: Mapped[Optional[datetime]]
+    confirmed_at: Mapped[Optional[datetime]]
+    last_change_id: Mapped[int] = mapped_column(default=0)
 
 
 engine = create_engine(settings.database_url)
