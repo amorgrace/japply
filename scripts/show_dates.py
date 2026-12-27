@@ -64,8 +64,9 @@ def main():
         report.append(f"{row['school']}: {row['url']}")
         for call in calls:
             name = f"{call.course}: " if call.course else ""
+            words = f"{call.heading} / {call.quote}" if call.heading else call.quote
             limit = " (only for some applicants)" if call.limited else ""
-            report.append(f"  {name}{call.summary(today)}{limit}\n    {call.quote}")
+            report.append(f"  {name}{call.summary(today)}{limit}\n    {words}")
         if calls or expected:
             print(row["school"][:45])
             for call in calls[:MAX_CALLS]:

@@ -189,3 +189,9 @@ def test_open_call_without_a_year_says_so():
     email = alert("The Call for Applications is now open.")
     assert "check that this is the call for your year" in email.as_text()
     assert email.title == "A changed its admission page"
+
+
+def test_date_that_does_not_say_what_it_is_for_comes_with_its_heading():
+    email = alert("Master in Law, first call\nDeadline Thu 04 Mar 2027 12:00")
+    assert "Master in Law, first call / Deadline Thu 04 Mar 2027" in email.as_text()
+    assert "Law, first call /" not in alert("Law, first call\nApplications close 4 March 2027").as_text()

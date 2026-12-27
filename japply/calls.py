@@ -143,6 +143,7 @@ class Call:
     closes: Optional[date]
     lines: Tuple[int, ...]  # where the page says so
     quote: str
+    heading: str = ""  # the line above, when the quote doesn't say what the date is for
     course: Optional[str] = None  # only when the page names one we know
     says_open: bool = False
     applicants: str = ""  # who the deadline is for, when a table says it
@@ -391,6 +392,11 @@ def _intake(text):
     return max((int(y) for y, following in years if int(y) % 100 + 1 == int(following)), default=None)
 
 
+def _heading(above):
+    """The closest line above a date that isn't about another date."""
+    return next((x for x in above if not DATES.search(x) and re.search(r"[^\W\d_]{2}", x)), "")
+
+
 def _find_course(line, above, names):
     """The course named closest to the date. None if there is none, or more than one."""
     for candidate in [line, *above]:
@@ -439,19 +445,22 @@ def read_calls(text, course_names=()):
             complete = complete and not unclear
             if says_open and not found and (not unclear or TABLE_OPEN.match(sentence)):
                 found = [(None, None)]
+            course = _find_course(line, above, names) if found else None
+            certain = bool(APPLYING.search(sentence))
             calls += [
                 Call(
                     opens=opens,
                     closes=closes,
                     lines=used,
                     quote=sentence,
-                    course=_find_course(line, above, names),
+                    heading="" if certain or course else _heading(above),
+                    course=course,
                     says_open=says_open,
                     applicants=applicants,
                     depends=depends_everywhere or any(AUDIENCE.search(part) for part in near),
                     limited=_is_limited(URL.sub(" ", line)),
                     intake=_intake(line),
-                    certain=bool(APPLYING.search(sentence)),
+                    certain=certain,
                 )
                 for opens, closes in found
             ]

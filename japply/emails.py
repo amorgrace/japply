@@ -266,7 +266,7 @@ def _calls_for(change, subjects, today):
             name, about = known.get(call.course, (None, None))
             if not call.is_past(today) and (about is None or about & set(subjects)):
                 # Some pages repeat the same call, for example once per tab.
-                kept.setdefault((name, call.opens, call.closes, call.quote), replace(call, course=name))
+                kept.setdefault((name, call.opens, call.closes, call.heading, call.quote), replace(call, course=name))
         return list(kept.values())
 
     new, every = useful(new_calls(reading, page.text, change.added)), useful(reading.calls)
@@ -295,7 +295,10 @@ def _add_calls(email, calls, named, complete, today):
     for call in calls[:MAX_CALLS]:
         summary = call.summary(today)
         line = f"{call.course}: {summary}" if call.course else _capital(summary.replace("is open", "open now"))
-        quote = f"The page says: \u201c{shorten(call.quote, 300, placeholder='...')}\u201d"
+        words = shorten(call.quote, 300, placeholder="...")
+        if call.heading:
+            words = f"{shorten(call.heading, 150, placeholder='...')} / {words}"
+        quote = f"The page says: \u201c{words}\u201d"
         notes = [quote]
         if call.limited or call.depends:
             notes.append(LIMITED if call.limited else DEPENDS)
