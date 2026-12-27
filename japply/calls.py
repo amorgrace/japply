@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from functools import lru_cache
+from itertools import takewhile
 from typing import Optional, Tuple
 
 MONTHS = {
@@ -102,8 +103,15 @@ LIMITED = re.compile(
     r"candidates?|applicants?|cittadini|studenti|candidati)\b",
     re.I,
 )
-EU = re.compile(r"\b(?:EU|UE)\b|\beurope", re.I)
-NOT_EU = re.compile(r"\b(?:non|extra|not)\b[- ]?(?:the )?(?:EU|UE|europe)|\b(?:nonEU|extraUE)", re.I)
+# "European" on its own is often part of a course name, such as European Studies.
+EU = re.compile(
+    r"\b(?:EU|UE|EEA)\b|\beuropeans\b"
+    r"|\beurope\w+\s+(?:citizen|student|candidat|applicant|national|cittadin)",
+    re.I,
+)
+NOT_EU = re.compile(
+    r"\b(?:non|extra|not)\b[- ]?(?:the )?(?:EU|UE|EEA|europe)|\b(?:nonEU|extraUE)", re.I
+)
 URL = re.compile(r"https?://\S+")
 INTAKE = re.compile(r"\b(20\d\d)\s*[/–-]\s*(?:20)?(\d\d)\b(?!-)")
 SAYS_OPEN = re.compile(
@@ -129,7 +137,9 @@ FILLER = re.compile(
 )
 CONTEXT = 3  # lines above a date that can say what it is for
 NEWS = re.compile(r"[!?]|\bsoon\b|\bnow open\b", re.I)  # a title, with the day it was posted
+READ_MORE = re.compile(r"\W*(?:read|show|learn|see|find out) (?:more|all)\b|\W*leggi", re.I)
 FEW_WORDS = 3
+MAX_HEADING = 150  # characters
 LAST_FOR_VISAS = re.compile(
     r"\b(?:last|final|ultim[ao])\b[^.;)]{0,40}\b(?:non|extra)[- ]?(?:EU|UE)\b", re.I
 )
@@ -403,9 +413,21 @@ def _intake(text):
 def _heading(above):
     """The closest line above a date that is a text of its own, not a date or page code."""
     for line in above:
+        if READ_MORE.match(line):
+            continue
         if not DATES.search(line) and re.match(r"[^\w.#{]*\w", line) and re.search(r"[^\W\d_]{2}", line):
             return line
     return ""
+
+
+def _is_for_eu(above):
+    """Whether the lines above a date, up to the date before it, are a heading for EU students."""
+    section = list(takewhile(lambda line: not DATES.search(line), above))
+    heading = _heading(section)
+    if any(NOT_EU.search(line) for line in section) and not LIMITED.search(heading):
+        return False  # they mention both groups, so the date may be for either
+    is_sentence = len(heading) > MAX_HEADING or heading.endswith((".", "!", "?"))
+    return _is_limited(heading) and not is_sentence
 
 
 def _says_little(sentence):
@@ -468,7 +490,7 @@ def read_calls(text, course_names=()):
             # A line that names non-EU students itself doesn't follow an "EU students" heading.
             limited = _is_limited(URL.sub(" ", line)) or bool(row and visas_over)
             if not row and not NOT_EU.search(line):
-                limited = limited or _is_limited(heading)
+                limited = limited or _is_for_eu(above)
             calls += [
                 Call(
                     opens=opens,

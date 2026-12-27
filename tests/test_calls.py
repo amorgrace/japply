@@ -222,3 +222,21 @@ def test_rounds_after_the_last_one_for_visas_are_marked():
 
 def test_page_code_is_not_a_heading():
     assert read_calls("Admission\n.entry-header\nDeadline: 4 March 2027").calls[0].heading == "Admission"
+
+
+@pytest.mark.parametrize(
+    "text, limited",
+    [
+        # The call is for non-EU students, and a note for the others comes before its deadline.
+        ("The Call for Pre-Admission is now open for Non-EU students only.\n"
+         "EU and EU-equivalent students should contact the office.\n"
+         "Pre-admission application (deadline 31 March 2027)", False),
+        ("EU students should contact the office.\nApplication deadline 31 March 2027", False),
+        ("Applications for the European Institutions degree can be submitted from 16 January 2027", False),
+        ("Admission\nDeadlines - Intake 3 Open to EU and EU equivalent\nOpening of applications: 11th May 2027", True),
+        ("Non-EU students\nDeadline 1 March 2027\nMaster in Data Science for Europeans\nDeadline 4 March 2027 for applications", True),
+        ("Additional call only for EEA students and non-EEA resident in Italy\nApplication period 1st March - 18th March 2027", True),
+    ],
+)  # fmt: skip
+def test_only_a_heading_for_eu_students_limits_a_call(text, limited):
+    assert read_calls(text).calls[-1].limited is limited
