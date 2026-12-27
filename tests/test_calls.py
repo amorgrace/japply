@@ -194,4 +194,31 @@ def test_open_call_without_a_year_says_so():
 def test_date_that_does_not_say_what_it_is_for_comes_with_its_heading():
     email = alert("Master in Law, first call\nDeadline Thu 04 Mar 2027 12:00")
     assert "Master in Law, first call / Deadline Thu 04 Mar 2027" in email.as_text()
-    assert "Law, first call /" not in alert("Law, first call\nApplications close 4 March 2027").as_text()
+    assert "Campus A / Application period" in alert("Campus A\nApplication period 1st March - 18th March 2027").as_text()
+    text = "Welcome\nThe first call for admission to our programmes is open until 4 March 2027"
+    assert "Welcome /" not in alert(text).as_text()
+
+
+def test_heading_for_eu_students_covers_the_dates_under_it():
+    text = "Call One for EU citizens:\nEnglish-taught programmes: 15 March 2027 - 7 April 2027"
+    [call] = read_calls(text).calls
+    assert call.limited
+    [call] = read_calls("EU citizens:\nCall for non-EU citizens: 15 March 2027 - 7 April 2027").calls
+    assert not call.limited
+
+
+def test_rounds_after_the_last_one_for_visas_are_marked():
+    text = (
+        "Candidature\nRound Apertura Chiusura Esito candidatura\n1° 17 febbraio 2027 5 maggio 2027\n"
+        "(ultima sessione per non-EU richiedenti visto) Disponibile entro 6 settimane\n"
+        "2° 6 maggio 2027 23 giugno 2027\n"
+        "Round Apertura Chiusura Esito candidatura\n1° 16 dicembre 2026 17 febbraio 2027"
+    )
+    calls = read_calls(text).calls
+    assert [call.limited for call in calls] == [False, True, False]
+    assert "ultima sessione" in calls[0].quote
+    assert calls[1].heading.startswith("Round Apertura")
+
+
+def test_page_code_is_not_a_heading():
+    assert read_calls("Admission\n.entry-header\nDeadline: 4 March 2027").calls[0].heading == "Admission"
