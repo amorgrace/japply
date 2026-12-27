@@ -1046,46 +1046,9 @@
       "name": "D'Annunzio University of Chieti-Pescara",
       "country": "IT",
       "domain": "unich.it",
-      "pages": [
-        {
-          "url": "https://orientamento.unich.it/attivita/atti/international-students",
-          "page_type": "admissions",
-          "covers": [
-            "Archaeology",
-            "Archives and Libraries",
-            "Art History",
-            "Biomedical Engineering",
-            "Building Engineering",
-            "Classics",
-            "Cognitive Science",
-            "Design",
-            "Economics",
-            "Education",
-            "Geology",
-            "History",
-            "Human Nutrition",
-            "Industrial Chemistry",
-            "Languages for International Communication",
-            "Law",
-            "Literature and Philology",
-            "Management",
-            "Marketing",
-            "Modern Languages",
-            "Nursing and Midwifery",
-            "Philosophy",
-            "Political Science",
-            "Psychology",
-            "Rehabilitation Sciences",
-            "Social Work",
-            "Sociology",
-            "Sports Science"
-          ],
-          "language": "en",
-          "intake_shown": "unclear",
-          "windows_for_non_eu_abroad": [],
-          "documents": [],
-          "note": "Official page found by search. Its dates have not been read yet."
-        }
+      "pages": [],
+      "blocked_pages": [
+        "https://www.unich.it/international/international-students-degree-seekers/admission-procedure"
       ]
     },
     {
@@ -2675,39 +2638,9 @@
       "name": "University of Foggia",
       "country": "IT",
       "domain": "unifg.it",
-      "pages": [
-        {
-          "url": "https://www.unifg.it/en/study/degree-courses/enrollment-guide/enrollment-international-students",
-          "page_type": "admissions",
-          "covers": [
-            "Advertising and Public Communication",
-            "Agricultural Science",
-            "Biology",
-            "Classics",
-            "Development and Cooperation",
-            "Digital Society",
-            "Economics",
-            "Education",
-            "Environmental and Cultural Economics",
-            "Finance",
-            "Food Science",
-            "Health Technical Sciences",
-            "Human Nutrition",
-            "Languages for International Communication",
-            "Law",
-            "Literature and Philology",
-            "Management",
-            "Medical Biotechnology",
-            "Nursing and Midwifery",
-            "Psychology",
-            "Sports Science"
-          ],
-          "language": "en",
-          "intake_shown": "unclear",
-          "windows_for_non_eu_abroad": [],
-          "documents": [],
-          "note": "Official page found by search. Its dates have not been read yet."
-        }
+      "pages": [],
+      "blocked_pages": [
+        "https://www.unifg.it/en/study/degree-courses/enrollment-guide/enrollment-international-students"
       ]
     },
     {
