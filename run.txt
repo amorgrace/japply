@@ -1,5 +1,6 @@
 clear
 source .venv/bin/activate
 pip install -q -r requirements.txt
-python -c "from japply import emails, mailer; print(mailer.send(emails.sample()))"
-python scripts/show_dates.py 2>&1 | grep -v -i -e ssl -e warnings.warn
+python scripts/show_dates.py > /dev/null 2>&1
+pbcopy < output/dates.txt
+echo "Done. The list is copied, so just paste it in the chat."
