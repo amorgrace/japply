@@ -129,6 +129,10 @@ FILLER = re.compile(
 )
 CONTEXT = 3  # lines above a date that can say what it is for
 NEWS = re.compile(r"[!?]|\bsoon\b|\bnow open\b", re.I)  # a title, with the day it was posted
+FEW_WORDS = 3
+LAST_FOR_VISAS = re.compile(
+    r"\b(?:last|final|ultim[ao])\b[^.;)]{0,40}\b(?:non|extra)[- ]?(?:EU|UE)\b", re.I
+)
 MAX_LABEL = 60  # characters
 CARRIES_ON = re.compile(r"\b(?:is|by|until|on|to|from|è|il|entro|al|dal)\W*$", re.I)
 MAX_WRAPPED = 4  # lines of one sentence, because PDFs break sentences across lines
@@ -372,6 +376,10 @@ def _units(lines):
             if fits and not re.search(r"[.;:!?]$", text) and not URL.search(text):
                 units[-1] = ((*numbers, index), f"{text} {line}")
                 continue
+        if units and line.startswith("(") and _is_row(units[-1][1]):
+            numbers, text = units[-1]  # a note that belongs to the table row before it
+            units[-1] = ((*numbers, index), f"{text} {line}")
+            continue
         units.append(((index,), line))
     return units
 
@@ -393,8 +401,17 @@ def _intake(text):
 
 
 def _heading(above):
-    """The closest line above a date that isn't about another date."""
-    return next((x for x in above if not DATES.search(x) and re.search(r"[^\W\d_]{2}", x)), "")
+    """The closest line above a date that is a text of its own, not a date or page code."""
+    for line in above:
+        if not DATES.search(line) and re.match(r"[^\w.#{]*\w", line) and re.search(r"[^\W\d_]{2}", line):
+            return line
+    return ""
+
+
+def _says_little(sentence):
+    """Whether the words around a date leave open what it is for, such as "Application period"."""
+    words = re.findall(r"[^\W\d_]{3,}", FILLER.sub(" ", DATES.sub(" ", URL.sub(" ", sentence))))
+    return len(words) <= FEW_WORDS
 
 
 def _find_course(line, above, names):
@@ -418,12 +435,12 @@ def read_calls(text, course_names=()):
     depends_everywhere = bool(re.search(r"\b(?:citizenship|nationality|cittadinanza)\b", text, re.I))
     day_first = _writes_day_first(text)
     units = _units(text.splitlines())
-    calls, complete, header = [], True, ""
+    calls, complete, header, visas_over = [], True, "", False
 
     for index, (used, line) in enumerate(units):
         first = index
         if not DATES.search(line) and COLUMN_OPENS.search(line) and COLUMN_CLOSES.search(line):
-            header = line
+            header, visas_over = line, False
         if _only_date(line):
             numbers, label = units[index - 1] if index else ((), "")
             if not label or not _is_label(label):
@@ -447,23 +464,29 @@ def read_calls(text, course_names=()):
                 found = [(None, None)]
             course = _find_course(line, above, names) if found else None
             certain = bool(APPLYING.search(sentence))
+            heading = header if row else _heading(above)
+            # A line that names non-EU students itself doesn't follow an "EU students" heading.
+            limited = _is_limited(URL.sub(" ", line)) or bool(row and visas_over)
+            if not row and not NOT_EU.search(line):
+                limited = limited or _is_limited(heading)
             calls += [
                 Call(
                     opens=opens,
                     closes=closes,
                     lines=used,
                     quote=sentence,
-                    heading="" if certain or course else _heading(above),
+                    heading=heading if not course and (not certain or _says_little(sentence)) else "",
                     course=course,
                     says_open=says_open,
                     applicants=applicants,
                     depends=depends_everywhere or any(AUDIENCE.search(part) for part in near),
-                    limited=_is_limited(URL.sub(" ", line)),
+                    limited=limited,
                     intake=_intake(line),
                     certain=certain,
                 )
                 for opens, closes in found
             ]
+            visas_over = visas_over or bool(row and LAST_FOR_VISAS.search(sentence))
     return Reading(tuple(_pair(calls)), complete)
 
 
